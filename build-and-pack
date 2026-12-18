@@ -1,0 +1,2486 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Innovation Runner — Run, Build & Pack</title>
+  <style>
+    :root {
+      --bg-deep: #0b0f17;
+      --bg-panel: rgba(17, 24, 39, 0.92);
+      --border: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --cyan: #0ea5e9;
+      --accent: #38bdf8;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --rose: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 18% 6%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 82% 10%, rgba(148, 163, 184, 0.1), transparent 38%),
+        radial-gradient(circle at 50% 94%, rgba(16, 185, 129, 0.08), transparent 44%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 36px;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7, #334155);
+      border: 1px solid rgba(255,255,255,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .top-btn {
+      min-height: 42px;
+      padding: 0 15px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.16s ease;
+    }
+    .top-btn.lang-btn {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(56, 189, 248, 0.16));
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #fff;
+    }
+    .top-btn:active { transform: scale(0.95); }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      padding: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .step-tab {
+      min-height: 44px;
+      padding: 6px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.09);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .step-tab.active {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #fff;
+    }
+    .step-tab.active .step-num {
+      background: var(--accent);
+      color: #0b1120;
+    }
+    .step-tab.done .step-num {
+      background: rgba(16, 185, 129, 0.22);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+    @media (max-width: 600px) {
+      .step-tab { font-size: 0.76rem; flex-direction: column; gap: 3px; }
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeUp 0.26s ease;
+    }
+    .screen.active { display: flex; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 15px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Buttons */
+    .btn-primary, .btn-secondary, .btn-emerald, .btn-render, .btn-catalog {
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.3);
+    }
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .btn-emerald {
+      border: none;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      color: #041820;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+    }
+    .btn-catalog {
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(234, 88, 12, 0.2));
+      color: #fef3c7;
+    }
+    .btn-render {
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #ec4899, #6366f1);
+      background-size: 200% 200%;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.36);
+      animation: renderGlow 3.6s ease infinite;
+    }
+    .btn-primary:active, .btn-secondary:active, .btn-emerald:active, .btn-render:active, .btn-catalog:active { transform: scale(0.95); }
+    @keyframes renderGlow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* STAGE 1: REALISTIC INNOVATION LAB CORRIDOR */
+    .inventory-tray {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+    }
+    @media (max-width: 760px) { .inventory-tray { grid-template-columns: repeat(3, 1fr); } }
+
+    .inv-slot {
+      min-height: 54px;
+      border-radius: 13px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 6px;
+      text-align: center;
+      gap: 2px;
+      transition: all 0.24s ease;
+    }
+    .inv-slot.filled {
+      border-style: solid;
+      border-color: var(--accent);
+      background: rgba(14, 165, 233, 0.16);
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.18);
+    }
+    .inv-slot-icon { font-size: 1.15rem; line-height: 1; }
+    .inv-slot-name { font-size: 0.67rem; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .inv-slot.filled .inv-slot-name { color: #fff; }
+
+    .runner-wrap {
+      position: relative;
+      width: 100%;
+      height: clamp(360px, 54vh, 520px);
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: #cfd8e3;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .runner-wrap.shake { animation: screenShake 0.3s ease; }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-7px, 3px); }
+      40% { transform: translate(7px, -3px); }
+      60% { transform: translate(-5px, -2px); }
+      80% { transform: translate(5px, 2px); }
+    }
+    #runnerCanvas { width: 100%; height: 100%; display: block; }
+
+    .runner-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 4;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hud-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .hud-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #f8fafc;
+      backdrop-filter: blur(8px);
+    }
+    .hud-hearts {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      font-size: 0.98rem;
+      letter-spacing: 3px;
+      backdrop-filter: blur(8px);
+    }
+    .hud-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(15, 23, 42, 0.2);
+      z-index: 5;
+    }
+    .hud-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #10b981);
+      transition: width 0.3s ease;
+    }
+
+    .runner-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 20px;
+      z-index: 8;
+    }
+    .runner-overlay.hidden { display: none; }
+    .runner-overlay h2 { font-size: clamp(1.45rem, 3vw, 2.05rem); font-weight: 900; color: #fff; }
+    .runner-overlay p { color: #e2e8f0; font-size: 0.94rem; font-weight: 600; max-width: 500px; line-height: 1.5; }
+
+    .collect-popup {
+      position: absolute;
+      top: 38%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.75);
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.98rem;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 6;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      transition: all 0.24s ease;
+    }
+    .collect-popup.hit {
+      background: linear-gradient(135deg, #ef4444, #f59e0b);
+    }
+    .collect-popup.show {
+      opacity: 1;
+      transform: translate(-50%, -95%) scale(1.06);
+    }
+
+    .runner-controls {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr 1.15fr;
+      gap: 9px;
+    }
+    .ctrl-btn {
+      min-height: 62px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-strong);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease;
+      touch-action: manipulation;
+    }
+    .ctrl-btn.jump-btn {
+      border-color: rgba(245, 158, 11, 0.65);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.26), rgba(245, 158, 11, 0.08));
+    }
+    .ctrl-btn.slide-btn {
+      border-color: rgba(239, 68, 68, 0.65);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.24), rgba(239, 68, 68, 0.08));
+    }
+    .ctrl-btn:active { transform: scale(0.93); }
+
+    /* STAGE 2: REALISTIC BUILD BENCH */
+    .bench-layout {
+      display: grid;
+      grid-template-columns: 1.16fr 0.88fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .bench-layout { grid-template-columns: 1fr; } }
+
+    .studio-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 500px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.16), rgba(30, 41, 59, 0.72) 48%, rgba(9, 13, 24, 0.98) 88%);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .studio-viewport::after {
+      content: "";
+      position: absolute;
+      inset: 58% -20% -20% -20%;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 32px 32px;
+      transform: perspective(360px) rotateX(62deg);
+      pointer-events: none;
+    }
+    #workbenchSVG { position: relative; z-index: 2; width: 100%; height: 100%; touch-action: none; }
+    .wb-part { cursor: grab; touch-action: none; }
+    .wb-part:active { cursor: grabbing; }
+
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 13px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-strong);
+      margin-top: 10px;
+    }
+    .insp-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .insp-lbl { font-size: 0.78rem; font-weight: 800; color: #cbd5e1; min-width: 72px; }
+    .swatch-row { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+    .c-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+    }
+    .c-swatch.active { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 10px rgba(56, 189, 248, 0.85); }
+    .slider-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 150px; }
+    .slider-wrap input[type="range"] { flex: 1; height: 8px; accent-color: var(--accent); }
+    .slider-val { font-size: 0.8rem; font-weight: 900; color: var(--accent); min-width: 44px; text-align: center; direction: ltr; }
+    .action-btns { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .tb-btn {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tb-btn.active { border-color: var(--accent); background: rgba(14, 165, 233, 0.24); }
+
+    .ctrl-title { font-size: 0.88rem; font-weight: 900; color: #e2e8f0; margin-bottom: 7px; }
+    .finish-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .part-chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .part-chip-btn {
+      min-height: 44px;
+      padding: 6px 9px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .part-chip-btn.selected { border-color: var(--accent); background: rgba(14, 165, 233, 0.16); }
+
+    .field { margin-top: 4px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 800; color: #cbd5e1; margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: rgba(9, 13, 24, 0.9);
+      color: #fff;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+
+    /* AI Photorealistic Studio Render Modal WITH 4-ANGLE SWITCHER */
+    .render-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      background: radial-gradient(circle at 50% 24%, rgba(30, 41, 59, 0.97), rgba(6, 9, 18, 0.99) 72%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .render-overlay.open { display: flex; }
+
+    .render-modal {
+      width: 100%;
+      max-width: 820px;
+      border-radius: 28px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeUp 0.28s ease;
+    }
+
+    /* Prominent 4-Angle Switcher Bar */
+    .angle-switcher {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      background: rgba(9, 13, 24, 0.85);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    @media (max-width: 600px) {
+      .angle-switcher { grid-template-columns: repeat(2, 1fr); }
+    }
+    .angle-btn {
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .angle-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(56, 189, 248, 0.14));
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25);
+    }
+    .angle-btn:active { transform: scale(0.95); }
+
+    .render-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(290px, 43vh, 410px);
+      border-radius: 22px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 58% 48% at 50% 10%, rgba(255, 255, 255, 0.2), transparent 65%),
+        linear-gradient(180deg, #1e293b 0%, #0f172a 68%, #020617 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .render-hero-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .render-hero-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .render-hero-wrap canvas { width: 100%; height: 100%; object-fit: contain; }
+    .render-hero-wrap svg { width: min(320px, 76vw); height: min(320px, 76vw); filter: drop-shadow(0 24px 28px rgba(0, 0, 0, 0.72)); }
+
+    .scan-loader {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: rgba(9, 13, 24, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      padding: 20px;
+    }
+    .scan-loader.hidden { display: none; }
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #fff, #f59e0b, transparent);
+      box-shadow: 0 0 22px #38bdf8;
+      animation: scanMove 1.5s linear infinite;
+    }
+    @keyframes scanMove {
+      0% { top: 6%; }
+      50% { top: 92%; }
+      100% { top: 6%; }
+    }
+    .scan-text { font-size: 1.05rem; font-weight: 900; color: #f8fafc; }
+    .scan-sub { font-size: 0.82rem; color: var(--muted); font-weight: 700; max-width: 420px; }
+
+    .render-compare-pill {
+      position: absolute;
+      top: 12px;
+      inset-inline-end: 12px;
+      z-index: 6;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .render-badge-tag {
+      position: absolute;
+      top: 12px;
+      inset-inline-start: 12px;
+      z-index: 6;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #e0f2fe;
+    }
+    .render-meta { text-align: center; display: flex; flex-direction: column; gap: 3px; }
+    .render-title { font-size: clamp(1.28rem, 3vw, 1.75rem); font-weight: 900; }
+    .render-sub { font-size: 0.84rem; color: #94a3b8; font-weight: 700; }
+    .render-specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 600px) { .render-specs { grid-template-columns: repeat(2, 1fr); } }
+    .spec-card { padding: 8px 10px; border-radius: 13px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); text-align: center; }
+    .spec-k { font-size: 0.68rem; color: var(--muted); font-weight: 800; }
+    .spec-v { font-size: 0.8rem; color: #fff; font-weight: 900; margin-top: 2px; }
+    .render-actions { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+    /* STAGE 3: 3D RETAIL BOX STUDIO */
+    .pkg-layout { display: grid; grid-template-columns: 1.1fr 0.92fr; gap: 16px; align-items: stretch; }
+    @media (max-width: 920px) { .pkg-layout { grid-template-columns: 1fr; } }
+
+    .box-stage {
+      background: radial-gradient(ellipse 70% 60% at 50% 48%, rgba(255, 255, 255, 0.08), rgba(9, 13, 24, 0.96) 75%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      min-height: 490px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 20px 26px;
+      perspective: 1100px;
+      overflow: hidden;
+      gap: 18px;
+    }
+    .box-3d {
+      position: relative;
+      width: 278px;
+      height: 378px;
+      transform-style: preserve-3d;
+      transform: rotateY(-18deg) rotateX(6deg);
+      animation: boxFloat 5.2s ease-in-out infinite;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .box-3d.view-side { animation: none; transform: rotateY(-64deg) rotateX(4deg); }
+    @keyframes boxFloat {
+      0%, 100% { transform: rotateY(-18deg) rotateX(6deg) translateY(0); }
+      50% { transform: rotateY(-12deg) rotateX(4deg) translateY(-6px); }
+    }
+    .box-front {
+      position: absolute; inset: 0; border-radius: 14px; padding: 14px 14px 12px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border: 2px solid rgba(255, 255, 255, 0.3); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      transform: translateZ(40px); overflow: hidden;
+    }
+    .box-side {
+      position: absolute; top: 0; right: -40px; width: 80px; height: 100%;
+      transform: rotateY(90deg); border-radius: 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 16px 6px; filter: brightness(0.84); border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .box-top {
+      position: absolute; top: -40px; left: 0; width: 100%; height: 80px;
+      transform: rotateX(90deg); border-radius: 8px; filter: brightness(1.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .side-txt { writing-mode: vertical-rl; font-size: 0.72rem; font-weight: 900; max-height: 120px; overflow: hidden; }
+    .qr-grid { width: 38px; height: 38px; background: #fff; padding: 3px; border-radius: 4px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; }
+    .qr-cell.on { background: #111827; }
+
+    .box-top-row { display: flex; justify-content: space-between; align-items: center; }
+    .box-badge { font-size: 0.65rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; background: var(--accent); color: #0b1120; }
+    .box-name { font-size: 1.18rem; font-weight: 900; text-align: center; }
+    .box-desc { font-size: 0.67rem; font-weight: 700; text-align: center; opacity: 0.85; }
+    .box-window {
+      width: 100%; height: 180px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; border-radius: 14px;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0.18));
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+    }
+    .box-window.win-arch { border-radius: 999px 999px 14px 14px; width: 84%; margin: 0 auto; }
+    .box-window.win-minimal { background: rgba(0, 0, 0, 0.1); border: 1px dashed rgba(255, 255, 255, 0.35); }
+    .box-window img { width: 100%; height: 100%; object-fit: cover; }
+    .box-window svg { width: 100%; height: 100%; filter: drop-shadow(0 10px 14px rgba(0,0,0,0.45)); }
+
+    .box-stickers-layer { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; min-height: 18px; }
+    .box-sticker-pill { font-size: 0.56rem; font-weight: 900; padding: 2px 7px; border-radius: 999px; color: #fff; }
+    .box-bottom-row { display: flex; align-items: flex-end; justify-content: space-between; padding-top: 6px; border-top: 1px solid rgba(128, 128, 128, 0.3); font-size: 0.64rem; font-weight: 800; }
+
+    .view-switch { display: inline-flex; gap: 6px; background: rgba(15, 23, 42, 0.85); padding: 5px; border-radius: 999px; border: 1px solid var(--border); }
+    .view-pill { min-height: 34px; padding: 0 14px; border: none; border-radius: 999px; background: transparent; color: var(--muted); font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .view-pill.active { background: var(--accent); color: #0b1120; }
+
+    .presets-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .preset-btn { min-height: 42px; padding: 6px 8px; border-radius: 12px; border: 1.5px solid var(--border); background: rgba(15, 23, 42, 0.88); color: #fff; font-family: inherit; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 7px; }
+    .preset-btn.active { border-color: var(--accent); background: rgba(14, 165, 233, 0.16); }
+    .preset-dot { width: 17px; height: 17px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.4); flex-shrink: 0; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--border); background: rgba(15, 23, 42, 0.88); color: var(--muted); font-family: inherit; font-size: 0.75rem; font-weight: 800; cursor: pointer; }
+    .chip-btn.active { border-color: var(--accent); background: rgba(14, 165, 233, 0.2); color: #fff; }
+
+    .step-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: rgba(15, 23, 42, 0.96); border: 1.5px solid var(--accent); color: #fff;
+      padding: 11px 20px; border-radius: 14px; font-weight: 800; font-size: 0.9rem; z-index: 320; opacity: 0;
+      transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">🏗️</div>
+        <div>
+          <div class="brand-title" id="tBrandTitle">Innovation Runner</div>
+          <div class="brand-sub" id="tBrandSub">Realistic Lab Corridor • 4-Angle AI Studio Render • 3D Box</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="top-btn lang-btn" id="langBtn" onclick="toggleLanguage()">العربية / EN</button>
+        <button type="button" class="top-btn" id="tPlayAgainTop" onclick="restartGame()">🔄 New Run</button>
+      </div>
+    </header>
+
+    <nav class="stepper" aria-label="Stages">
+      <button type="button" class="step-tab active" data-step="1" onclick="goStep(1)">
+        <span class="step-num">1</span>
+        <span id="tStep1">Run & Dodge</span>
+      </button>
+      <button type="button" class="step-tab" data-step="2" onclick="goStep(2)">
+        <span class="step-num">2</span>
+        <span id="tStep2">Studio Bench</span>
+      </button>
+      <button type="button" class="step-tab" data-step="3" onclick="goStep(3)">
+        <span class="step-num">3</span>
+        <span id="tStep3">3D Box Studio</span>
+      </button>
+    </nav>
+
+    <!-- STAGE 1: REALISTIC TACTICAL 3-LANE RUNNER -->
+    <section class="screen active" id="screen-1">
+      <div class="runner-wrap" id="runnerWrap">
+        <div class="hud-progress"><div class="hud-progress-fill" id="hudProgressFill"></div></div>
+        <canvas id="runnerCanvas"></canvas>
+        <div class="runner-hud">
+          <div class="hud-group">
+            <div class="hud-pill" id="hudWave">Wave 1 / 6</div>
+            <div class="hud-pill" id="hudCategory">Core Chassis</div>
+          </div>
+          <div class="hud-hearts" id="hudHearts" aria-label="Lives">❤️❤️❤️</div>
+        </div>
+        <div class="collect-popup" id="collectPopup">+1 Collected!</div>
+
+        <div class="runner-overlay" id="startOverlay">
+          <div style="font-size:3rem;">🏭</div>
+          <h2 id="tStartTitle">Run the Innovation Lab!</h2>
+          <p id="tStartDesc">Moderate, fair speed with tactical obstacles! Dodge LEFT or RIGHT around industrial crates & lab carts, JUMP (▲) over yellow safety barriers, or SLIDE (▼) under warning beams. You have 3 Hearts ❤️❤️❤️!</p>
+          <button type="button" class="btn-primary" id="tStartBtn" onclick="startRunner()">▶ Start Running</button>
+        </div>
+
+        <div class="runner-overlay hidden" id="gameOverOverlay">
+          <div style="font-size:3.2rem;">💔</div>
+          <h2 id="tGameOverTitle">Out of Hearts!</h2>
+          <p id="tGameOverDesc">You collected 2 / 6 parts. Try again with a brand-new randomized set of hardware!</p>
+          <button type="button" class="btn-primary" id="tRetryBtn" onclick="startRunner()">🔄 Try Again</button>
+        </div>
+
+        <div class="runner-overlay hidden" id="finishOverlay">
+          <div style="font-size:3rem;">🎉</div>
+          <h2 id="tFinishTitle">Hardware Kit Complete!</h2>
+          <p id="tFinishDesc">All 6 unique components collected! Open the Studio Bench to assemble & render your product from 4 angles.</p>
+          <button type="button" class="btn-emerald" id="tGoBenchBtn" onclick="goStep(2)">Open Studio Bench →</button>
+        </div>
+      </div>
+
+      <div class="runner-controls">
+        <button type="button" class="ctrl-btn" onclick="moveLane(-1)">⬅ <span id="tLeft">Left</span></button>
+        <button type="button" class="ctrl-btn jump-btn" onclick="triggerJump()">▲ <span id="tJump">JUMP</span></button>
+        <button type="button" class="ctrl-btn slide-btn" onclick="triggerSlide()">▼ <span id="tSlide">SLIDE</span></button>
+        <button type="button" class="ctrl-btn" onclick="moveLane(1)"><span id="tRight">Right</span> ➡</button>
+      </div>
+
+      <!-- Live Inventory Tray at bottom -->
+      <div class="inventory-tray" id="inventoryTray"></div>
+    </section>
+
+    <!-- STAGE 2: REALISTIC INDUSTRIAL DESIGN STUDIO -->
+    <section class="screen" id="screen-2">
+      <div class="bench-layout">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <span class="ctrl-title" style="margin:0;" id="tBenchHint">Drag parts onto snap zones • Tap any part to edit</span>
+            <button type="button" class="tb-btn" id="tResetSnapBtn" onclick="resetSnapLayout()">⌖ Auto-Snap</button>
+          </div>
+          <div class="studio-viewport">
+            <svg id="workbenchSVG" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="inspector" id="partInspector"></div>
+        </div>
+
+        <div class="panel" style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <div class="ctrl-title" id="tFinishLbl">Surface Finish</div>
+            <div class="finish-row" id="finishRow"></div>
+          </div>
+
+          <div>
+            <div class="ctrl-title" id="tPartsListLbl">Collected Hardware Modules</div>
+            <div class="part-chips" id="partChips"></div>
+          </div>
+
+          <div class="field">
+            <label for="prodNameInput" id="tProdNameLbl">Product Name</label>
+            <input type="text" id="prodNameInput" maxlength="32" oninput="syncBoxMeta()" />
+          </div>
+          <div class="field" style="margin-top:0;">
+            <label for="taglineInput" id="tTaglineLbl">Engineering Tagline</label>
+            <input type="text" id="taglineInput" maxlength="54" oninput="syncBoxMeta()" />
+          </div>
+
+          <div class="step-footer" style="margin-top:auto;">
+            <button type="button" class="btn-secondary" id="tBackRunner" onclick="goStep(1)">← Runner</button>
+            <button type="button" class="btn-render" id="tRenderBtn" onclick="openStudioRender()">✨ Render Photorealistic Product</button>
+            <button type="button" class="btn-primary" id="tGoBoxBtn" onclick="goStep(3)">Design 3D Box →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI PHOTOREALISTIC MULTI-ANGLE STUDIO RENDER MODAL -->
+    <div class="render-overlay" id="renderOverlay" aria-modal="true" role="dialog">
+      <div class="render-modal">
+        <!-- Prominent 4-Angle Switcher Bar -->
+        <div class="angle-switcher" id="angleSwitcher" role="tablist" aria-label="Camera Angles">
+          <button type="button" class="angle-btn active" data-angle="front" onclick="selectRenderAngle('front')">
+            <span>📸</span><span id="tAngFront">Front 3/4 (Hero)</span>
+          </button>
+          <button type="button" class="angle-btn" data-angle="side" onclick="selectRenderAngle('side')">
+            <span>📐</span><span id="tAngSide">Side Profile</span>
+          </button>
+          <button type="button" class="angle-btn" data-angle="back" onclick="selectRenderAngle('back')">
+            <span>🔙</span><span id="tAngBack">Back View</span>
+          </button>
+          <button type="button" class="angle-btn" data-angle="top" onclick="selectRenderAngle('top')">
+            <span>🔍</span><span id="tAngTop">Top / Detail</span>
+          </button>
+        </div>
+
+        <div class="render-stage" id="renderStage">
+          <span class="render-badge-tag" id="tRenderBadge">FRONT 3/4 • STUDIO RENDER</span>
+          <button type="button" class="render-compare-pill" id="tCompareBtn" onclick="toggleRenderCompare()">Compare: Assembly</button>
+          <div class="render-hero-wrap" id="renderHeroWrap"></div>
+
+          <div class="scan-loader" id="scanLoader">
+            <div class="scan-line"></div>
+            <div style="font-size:2.4rem;">✨</div>
+            <div class="scan-text" id="tScanText">Generating Studio Angle...</div>
+            <div class="scan-sub" id="tScanSub">Building photorealistic materials, softbox lighting & reflections via Gemini AI</div>
+          </div>
+        </div>
+
+        <div class="render-meta">
+          <div class="render-title" id="renderTitle">Aura Pro</div>
+          <div class="render-sub" id="renderSub">Precision Engineered Prototype</div>
+        </div>
+
+        <div class="render-specs" id="renderSpecs"></div>
+
+        <div class="render-actions">
+          <button type="button" class="btn-secondary" id="tRenderBackBtn" onclick="closeStudioRender()">← Back</button>
+          <button type="button" class="btn-emerald" id="tRenderPngBtn" onclick="exportCurrentAnglePNG()">📸 Download Angle (PNG)</button>
+          <button type="button" class="btn-catalog" id="tCatalogBtn" onclick="exportCatalogSheetPNG()">🗂️ 4-Angle Catalog (PNG)</button>
+          <button type="button" class="btn-primary" id="tRenderPackBtn" onclick="packRenderedToBox()">Pack in 3D Box →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 3: 3D RETAIL BOX STUDIO -->
+    <section class="screen" id="screen-3">
+      <div class="pkg-layout">
+        <div class="box-stage">
+          <div class="box-3d" id="box3d">
+            <div class="box-top" id="boxTop"></div>
+            <div class="box-side" id="boxSide">
+              <span class="side-txt" id="boxSideName">Innovation</span>
+              <div class="qr-grid" id="sideQrGrid"></div>
+              <span class="side-txt" style="opacity:0.7;">PRO 2026</span>
+            </div>
+            <div class="box-front" id="boxFront">
+              <div class="box-top-row">
+                <span class="box-badge">PRO X</span>
+                <span style="font-size:0.62rem; font-weight:800; opacity:0.85;" id="boxLabTxt">INDUSTRIAL LAB</span>
+              </div>
+              <div>
+                <div class="box-name" id="boxName">Smart Device</div>
+                <div class="box-desc" id="boxDesc">Precision Engineered Prototype</div>
+              </div>
+              <div class="box-window" id="boxWindow"></div>
+              <div class="box-stickers-layer" id="boxStickers"></div>
+              <div class="box-bottom-row">
+                <span id="boxCreator">Creator: Student</span>
+                <svg width="58" height="20" viewBox="0 0 58 20" style="background:#fff; padding:2px; border-radius:3px;">
+                  <rect x="2" y="2" width="2" height="16" fill="#111"/>
+                  <rect x="6" y="2" width="1" height="16" fill="#111"/>
+                  <rect x="9" y="2" width="3" height="16" fill="#111"/>
+                  <rect x="14" y="2" width="2" height="16" fill="#111"/>
+                  <rect x="18" y="2" width="3" height="16" fill="#111"/>
+                  <rect x="23" y="2" width="1" height="16" fill="#111"/>
+                  <rect x="26" y="2" width="2" height="16" fill="#111"/>
+                  <rect x="30" y="2" width="3" height="16" fill="#111"/>
+                  <rect x="35" y="2" width="1" height="16" fill="#111"/>
+                  <rect x="38" y="2" width="2" height="16" fill="#111"/>
+                  <rect x="42" y="2" width="4" height="16" fill="#111"/>
+                  <rect x="48" y="2" width="2" height="16" fill="#111"/>
+                  <rect x="52" y="2" width="3" height="16" fill="#111"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="view-switch">
+            <button type="button" class="view-pill active" id="viewFrontBtn" onclick="setBoxView('front')">Front View</button>
+            <button type="button" class="view-pill" id="viewSideBtn" onclick="setBoxView('side')">Side Specs</button>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex; flex-direction:column; gap:12px;">
+          <div>
+            <div class="ctrl-title" id="tThemeTitle">Box Theme (6 Retail Styles)</div>
+            <div class="presets-grid" id="themesGrid"></div>
+          </div>
+
+          <div>
+            <div class="ctrl-title" id="tWinTitle">Window Style</div>
+            <div class="chip-row" id="windowsGrid"></div>
+          </div>
+
+          <div>
+            <div class="ctrl-title" id="tBadgesTitle">Official Badges</div>
+            <div class="chip-row" id="badgesGrid"></div>
+          </div>
+
+          <div class="field" style="margin-top:0;">
+            <label for="boxNameInput" id="tBoxNameLbl">Product Name</label>
+            <input type="text" id="boxNameInput" maxlength="32" oninput="updatePackaging()" />
+          </div>
+          <div class="field" style="margin-top:0;">
+            <label for="boxTagInput" id="tBoxTagLbl">Tagline</label>
+            <input type="text" id="boxTagInput" maxlength="54" oninput="updatePackaging()" />
+          </div>
+          <div class="field" style="margin-top:0;">
+            <label for="creatorInput" id="tCreatorLbl">Creator Name</label>
+            <input type="text" id="creatorInput" maxlength="28" placeholder="Your name or team" oninput="updatePackaging()" />
+          </div>
+
+          <div class="step-footer" style="margin-top:auto;">
+            <button type="button" class="btn-secondary" id="tBackBench" onclick="goStep(2)">← Bench</button>
+            <button type="button" class="btn-emerald" id="tExportBtn" onclick="exportBoxPNG()">💾 Export PNG</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ====== 1. Bilingual Dictionary (Default: EN) ======
+    const I18N = {
+      en: {
+        brandTitle: "Innovation Runner",
+        brandSub: "Realistic Lab Corridor • 4-Angle AI Studio Render • 3D Box",
+        playAgain: "🔄 New Run",
+        step1: "Run & Dodge",
+        step2: "Studio Bench",
+        step3: "3D Box Studio",
+        wave: (c, t) => `Wave ${c} / ${t}`,
+        collected: "+1 Collected!",
+        obstacleHit: "−1 ❤️ Watch your lane!",
+        dodgeHint: "DODGE ⬅ ➡",
+        jumpHint: "JUMP ▲ or DODGE",
+        slideHint: "SLIDE ▼ or DODGE",
+        startTitle: "Run the Innovation Lab!",
+        startDesc: "Moderate, fair speed with tactical obstacles! Dodge LEFT or RIGHT around industrial crates & lab carts, JUMP (▲) over yellow safety barriers, or SLIDE (▼) under warning beams. You have 3 Hearts ❤️❤️❤️!",
+        startBtn: "▶ Start Running",
+        gameOverTitle: "Out of Hearts!",
+        gameOverDesc: (got, tot) => `You collected ${got} / ${tot} parts. Try again with a brand-new randomized set of hardware!`,
+        retryBtn: "🔄 Try Again",
+        finishTitle: "Hardware Kit Complete!",
+        finishDesc: "All 6 unique components collected! Open the Studio Bench to assemble & render your product from 4 angles.",
+        goBench: "Open Studio Bench →",
+        left: "Left", right: "Right", jump: "JUMP", slide: "SLIDE",
+        benchHint: "Drag parts onto snap zones • Tap any part to edit",
+        autoSnap: "⌖ Auto-Snap",
+        finishLbl: "Surface Finish",
+        partsListLbl: "Collected Hardware Modules",
+        prodNameLbl: "Product Name",
+        taglineLbl: "Engineering Tagline",
+        backRunner: "← Runner",
+        goBox: "Design 3D Box →",
+        renderBtn: "✨ Render Photorealistic Product",
+        angFront: "Front 3/4 (Hero)",
+        angSide: "Side Profile",
+        angBack: "Back View",
+        angTop: "Top / Detail",
+        renderBadgeAI: (ang) => `${ang} • AI PHOTOREALISTIC`,
+        renderBadgeFB: (ang) => `${ang} • STUDIO RENDER`,
+        renderBadgeAsm: "ASSEMBLY VIEW",
+        compareToAsm: "Compare: Assembly",
+        compareToFinal: "Compare: Final Render",
+        scanText: "Generating Studio Angle...",
+        scanSub: "Building photorealistic materials, softbox lighting & reflections via Gemini AI",
+        renderBack: "← Back",
+        renderPng: "📸 Download Angle (PNG)",
+        catalogBtn: "🗂️ 4-Angle Catalog (PNG)",
+        renderPack: "Pack in 3D Box →",
+        specPower: "Power", specFeature: "Feature", specMaterial: "Material", specFinish: "Finish",
+        heroSavedToast: "Studio angle PNG saved! 📸",
+        catalogSavedToast: "4-Angle Catalog Sheet saved! 🗂️✨",
+        inspEmpty: "Tap any module on the prototype to customize color, size, rotation, or layer order.",
+        color: "Color", size: "Size", rotate: "Rotate",
+        fwd: "⬆️ Forward", bwd: "⬇️ Back",
+        frontView: "Front View", sideView: "Side Specs",
+        labTxt: "INDUSTRIAL LAB",
+        themeTitle: "Box Theme (6 Retail Styles)",
+        winTitle: "Window Style",
+        badgesTitle: "Official Badges",
+        boxNameLbl: "Product Name",
+        boxTagLbl: "Tagline",
+        creatorLbl: "Creator Name",
+        creatorPh: "Your name or team",
+        creatorPrefix: "Creator:",
+        defaultCreator: "Student",
+        backBench: "← Bench",
+        exportBtn: "💾 Export PNG",
+        savedToast: "High-res PNG downloaded! 💾"
+      },
+      ar: {
+        brandTitle: "عدّاء الابتكار",
+        brandSub: "مختبر واقعي • تحويل واقعي من 4 زوايا • استوديو الكرتون 3D",
+        playAgain: "🔄 جولة جديدة",
+        step1: "اجرِ وتفادَ",
+        step2: "استوديو التجميع",
+        step3: "استوديو الكرتون",
+        wave: (c, t) => `موجة ${c} / ${t}`,
+        collected: "+1 تم الجمع!",
+        obstacleHit: "−1 ❤️ انتبه لمسارك!",
+        dodgeHint: "تفادَ ⬅ ➡",
+        jumpHint: "اقفز ▲ أو تفادَ",
+        slideHint: "انزلق ▼ أو تفادَ",
+        startTitle: "اجرِ داخل مختبر الابتكار!",
+        startDesc: "سرعة مريحة وعادلة مع عقبات ذكية! تفادَ يمين أو يسار حول الصناديق والعربات، أو اقفز (▲) فوق الحواجز الصفراء، أو انزلق (▼) تحت العوارض التحذيرية. عندك 3 قلوب ❤️❤️❤️!",
+        startBtn: "▶ ابدأ الجري",
+        gameOverTitle: "انتهت القلوب!",
+        gameOverDesc: (got, tot) => `جمعتِ ${got} من ${tot} قطع. حاولي مرة ثانية بمجموعة جديدة عشوائية!`,
+        retryBtn: "🔄 حاولي مرة ثانية",
+        finishTitle: "اكتملت عدة الابتكار!",
+        finishDesc: "جمعتِ الـ 6 مكونات بنجاح! افتحي استوديو التجميع لتركيب منتجك وتحويله لصورة واقعية من 4 زوايا.",
+        goBench: "افتح استوديو التجميع ←",
+        left: "يسار", right: "يمين", jump: "اقفز", slide: "انزلق",
+        benchHint: "اسحب القطع لمناطق التثبيت • اضغط عليها للتعديل",
+        autoSnap: "⌖ تثبيت تلقائي",
+        finishLbl: "ملمس السطح",
+        partsListLbl: "مكونات الهاردوير المجمّعة",
+        prodNameLbl: "اسم المنتج",
+        taglineLbl: "شعار هندسي مختصر",
+        backRunner: "→ اللعبة",
+        goBox: "صمّم الكرتون 3D ←",
+        renderBtn: "✨ حوّله لمنتج واقعي",
+        angFront: "الواجهة الرئيسية",
+        angSide: "الجانب",
+        angBack: "الخلفية",
+        angTop: "علوية / مقربة",
+        renderBadgeAI: (ang) => `${ang} • ذكاء اصطناعي واقعي`,
+        renderBadgeFB: (ang) => `${ang} • لقطة استوديو`,
+        renderBadgeAsm: "عرض التجميع",
+        compareToAsm: "مقارنة: التجميع",
+        compareToFinal: "مقارنة: المنتج النهائي",
+        scanText: "جاري توليد زاوية التصوير...",
+        scanSub: "بناء الخامات الحقيقية وإضاءة الاستوديو والانعكاسات عبر Gemini AI",
+        renderBack: "→ رجوع",
+        renderPng: "📸 تحميل الزاوية (PNG)",
+        catalogBtn: "🗂️ كتالوج 4 زوايا (PNG)",
+        renderPack: "تغليف في الكرتون 3D ←",
+        specPower: "الطاقة", specFeature: "الميزة", specMaterial: "الخامة", specFinish: "اللمسة",
+        heroSavedToast: "تم حفظ صورة هذه الزاوية بنجاح! 📸",
+        catalogSavedToast: "تم حفظ كتالوج الـ 4 زوايا بنجاح! 🗂️✨",
+        inspEmpty: "اضغط على أي قطعة في النموذج لتعديل لونها وحجمها ودورانها وترتيبها.",
+        color: "اللون", size: "الحجم", rotate: "الدوران",
+        fwd: "⬆️ للأمام", bwd: "⬇️ للخلف",
+        frontView: "الواجهة", sideView: "المواصفات الجانبية",
+        labTxt: "مختبر الصناعة",
+        themeTitle: "ثيم الكرتون (6 أنماط)",
+        winTitle: "شكل النافذة",
+        badgesTitle: "الشارات الرسمية",
+        boxNameLbl: "اسم المنتج",
+        boxTagLbl: "الشعار المختصر",
+        creatorLbl: "اسم المخترع",
+        creatorPh: "اكتب اسمك أو فريقك",
+        creatorPrefix: "المخترع:",
+        defaultCreator: "مبدع",
+        backBench: "→ الاستوديو",
+        exportBtn: "💾 حفظ PNG",
+        savedToast: "تم حفظ صورة الكرتون بدقة عالية! 💾"
+      }
+    };
+
+    // ====== 2. Randomized Pool (6 Waves × 6 Options = 36 Items) ======
+    const FULL_POOL = [
+      {
+        en: "Core Chassis", ar: "الهيكل الأساسي",
+        pool: [
+          { id: "capsule", icon: "📱", en: "Smart Capsule", ar: "كبسولة ذكية", color: "#38bdf8" },
+          { id: "drone", icon: "🛸", en: "Aero Drone", ar: "درون هوائي", color: "#a78bfa" },
+          { id: "cube", icon: "🧊", en: "Eco Cube", ar: "مكعب بيئي", color: "#34d399" },
+          { id: "capsule", icon: "⌚", en: "Wrist Pod", ar: "جهاز معصم", color: "#f472b6" },
+          { id: "cube", icon: "🔊", en: "Home Hub", ar: "موزع منزلي", color: "#fbbf24" },
+          { id: "drone", icon: "🤖", en: "Desk Companion", ar: "روبوت مكتب", color: "#0ea5e9" }
+        ]
+      },
+      {
+        en: "Material / Finish", ar: "الخامة الخارجية",
+        pool: [
+          { id: "aluminum", icon: "🔩", en: "Brushed Aluminum", ar: "ألمنيوم مصقول", color: "#cbd5e1" },
+          { id: "polymer", icon: "🧱", en: "Matte Polymer", ar: "بوليمر مطفي", color: "#94a3b8" },
+          { id: "carbon", icon: "⬛", en: "Carbon Fiber", ar: "ألياف كربون", color: "#475569" },
+          { id: "aluminum", icon: "✨", en: "Anodized Titanium", ar: "تيتانيوم مؤكسد", color: "#64748b" },
+          { id: "polymer", icon: "🌿", en: "Bio-Resin", ar: "راتنج حيوي", color: "#6ee7b7" },
+          { id: "carbon", icon: "🪵", en: "Walnut Hybrid", ar: "خشب جوز هجين", color: "#d97706" }
+        ]
+      },
+      {
+        en: "Power System", ar: "نظام الطاقة",
+        pool: [
+          { id: "solar", icon: "☀️", en: "Solar Array", ar: "لوح شمسي", color: "#38bdf8" },
+          { id: "liion", icon: "🔋", en: "Li-Ion Core", ar: "نواة بطارية", color: "#34d399" },
+          { id: "dynamo", icon: "⚙️", en: "Kinetic Dynamo", ar: "دينامو حركي", color: "#fbbf24" },
+          { id: "liion", icon: "⚡", en: "Fast USB-C", ar: "شحن سريع USB-C", color: "#0ea5e9" },
+          { id: "solar", icon: "🧲", en: "MagSafe Coil", ar: "ملف لاسلكي", color: "#f472b6" },
+          { id: "dynamo", icon: "🌡️", en: "Thermal Cell", ar: "خلية حرارية", color: "#fb7185" }
+        ]
+      },
+      {
+        en: "Smart Sensor / Tech", ar: "التقنية الذكية",
+        pool: [
+          { id: "lidar", icon: "👁️", en: "LiDAR Eye", ar: "عدسة LiDAR", color: "#0ea5e9" },
+          { id: "thermal", icon: "🌡️", en: "Thermal Cam", ar: "كاميرا حرارية", color: "#fb7185" },
+          { id: "mic", icon: "🎙️", en: "Voice AI Mic", ar: "ميكروفون ذكي", color: "#a78bfa" },
+          { id: "lidar", icon: "📡", en: "Radar Sensor", ar: "مستشعر رادار", color: "#34d399" },
+          { id: "thermal", icon: "🌙", en: "Night Vision", ar: "رؤية ليلية", color: "#818cf8" },
+          { id: "mic", icon: "🫀", en: "Bio-Pulse", ar: "نبض حيوي", color: "#f43f5e" }
+        ]
+      },
+      {
+        en: "Interface / Control", ar: "شاشة العرض",
+        pool: [
+          { id: "oled", icon: "📟", en: "OLED Strip", ar: "شاشة OLED", color: "#38bdf8" },
+          { id: "eink", icon: "📰", en: "E-Ink Screen", ar: "حبر إلكتروني", color: "#e2e8f0" },
+          { id: "matrix", icon: "🟩", en: "LED Matrix", ar: "مصفوفة LED", color: "#34d399" },
+          { id: "oled", icon: "🌈", en: "Holo Glass", ar: "زجاج هولوغرافي", color: "#a78bfa" },
+          { id: "eink", icon: "🔘", en: "Tactile Dial", ar: "قرص لمسي", color: "#fbbf24" },
+          { id: "matrix", icon: "💡", en: "Ambient Ring", ar: "حلقة إضاءة", color: "#f472b6" }
+        ]
+      },
+      {
+        en: "Signature Feature", ar: "الميزة الخاصة",
+        pool: [
+          { id: "maglock", icon: "🧲", en: "Mag-Lock", ar: "قفل مغناطيسي", color: "#f472b6" },
+          { id: "waterseal", icon: "💧", en: "IP68 Seal", ar: "عازل مائي", color: "#0ea5e9" },
+          { id: "foldwing", icon: "🪽", en: "Fold Wing", ar: "جناح قابل للطي", color: "#fbbf24" },
+          { id: "maglock", icon: "🫧", en: "Self-Clean", ar: "تنظيف ذاتي", color: "#6ee7b7" },
+          { id: "waterseal", icon: "🔇", en: "Silent Mode", ar: "عزل صوتي", color: "#94a3b8" },
+          { id: "foldwing", icon: "🛡️", en: "Drop Armor", ar: "درع حماية", color: "#fb923c" }
+        ]
+      }
+    ];
+
+    function shufflePick3(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, 3);
+    }
+    function generateFreshWaves() {
+      return FULL_POOL.map(cat => ({ en: cat.en, ar: cat.ar, options: shufflePick3(cat.pool) }));
+    }
+
+    const HW_COLORS = [
+      { en: "Titanium", ar: "تيتانيوم", hex: "#94a3b8" },
+      { en: "Space Gray", ar: "رمادي فلكي", hex: "#475569" },
+      { en: "Matte Black", ar: "أسود مطفي", hex: "#1e293b" },
+      { en: "Pearl White", ar: "أبيض لؤلؤي", hex: "#f1f5f9" },
+      { en: "Sage", ar: "أخضر هادئ", hex: "#6ee7b7" },
+      { en: "Terracotta", ar: "تراكوتا", hex: "#fb923c" },
+      { en: "Cobalt", ar: "كوبالت", hex: "#38bdf8" },
+      { en: "Gold", ar: "ذهبي", hex: "#fbbf24" }
+    ];
+
+    const FINISHES = [
+      { id: "matte", en: "Matte", ar: "مطفي" },
+      { id: "metallic", en: "Metallic", ar: "معدني" },
+      { id: "glassy", en: "Glassy", ar: "زجاجي" }
+    ];
+
+    const BOX_THEMES = [
+      { id: "luxury", en: "Black & Gold", ar: "أسود وذهبي", bg: "linear-gradient(155deg,#18181b,#09090b)", c1: "#18181b", c2: "#09090b", side: "#111113", text: "#fef3c7", accent: "#d4af37" },
+      { id: "white", en: "Studio White", ar: "أبيض استوديو", bg: "linear-gradient(155deg,#ffffff,#e2e8f0)", c1: "#ffffff", c2: "#e2e8f0", side: "#cbd5e1", text: "#0f172a", accent: "#0ea5e9" },
+      { id: "neon", en: "Slate Blue", ar: "أزرق احترافي", bg: "linear-gradient(155deg,#1e293b,#0f172a 55%,#0369a1)", c1: "#1e293b", c2: "#0369a1", side: "#0f172a", text: "#f8fafc", accent: "#38bdf8" },
+      { id: "kraft", en: "Eco Kraft", ar: "كرافت بيئي", bg: "linear-gradient(155deg,#d6b88e,#b08d5f)", c1: "#d6b88e", c2: "#b08d5f", side: "#9a774b", text: "#2b1d0e", accent: "#15803d" },
+      { id: "pastel", en: "Soft Pastel", ar: "باستيل ناعم", bg: "linear-gradient(155deg,#fdf2f8,#e0f2fe)", c1: "#fdf2f8", c2: "#e0f2fe", side: "#ddd6fe", text: "#312e81", accent: "#ec4899" },
+      { id: "red", en: "Carbon Red", ar: "أحمر كربوني", bg: "linear-gradient(150deg,#dc2626,#7f1d1d 65%,#111827)", c1: "#dc2626", c2: "#111827", side: "#991b1b", text: "#ffffff", accent: "#fbbf24" }
+    ];
+
+    const WIN_STYLES = [
+      { id: "full", en: "Full Clear", ar: "شفاف كامل" },
+      { id: "arch", en: "Die-Cut Arch", ar: "قوس مقصوص" },
+      { id: "minimal", en: "Minimal Matte", ar: "مطفي بسيط" }
+    ];
+
+    const BADGES = [
+      { id: "eco", en: "ECO", ar: "بيئي", bg: "#10b981" },
+      { id: "ai", en: "SMART AI", ar: "ذكاء اصطناعي", bg: "#6366f1" },
+      { id: "limited", en: "LIMITED", ar: "محدود", bg: "#d97706" },
+      { id: "pro", en: "PRO", ar: "احترافي", bg: "#0ea5e9" }
+    ];
+
+    // ====== 3. App State ======
+    const state = {
+      lang: "en",
+      step: 1,
+      waves: generateFreshWaves(),
+      collected: [],
+      // Runner state
+      lane: 1,
+      lives: 3,
+      invulnFrames: 0,
+      runnerActive: false,
+      waveIdx: 0,
+      phase: "choice",
+      obstaclesLeftInGap: 0,
+      objProgress: 0,
+      currentObstacle: { type: "lanes", blocked: [0], style: "crate" },
+      obstacleHitChecked: false,
+      jumpY: 0,
+      jumpVy: 0,
+      isJumping: false,
+      slideTimer: 0,
+      particles: [],
+      flashRed: 0,
+      // Bench & Multi-Angle AI Render
+      finish: "metallic",
+      placedParts: [],
+      selectedUid: null,
+      nextUid: 1,
+      currentAngle: "front", // "front" | "side" | "back" | "top"
+      angleImages: { front: null, side: null, back: null, top: null }, // Cached AI data URLs
+      useHeroRender: false,
+      renderCompareMode: "final",
+      // Box
+      themeId: "neon",
+      winStyle: "full",
+      badges: ["eco", "ai"],
+      boxView: "front"
+    };
+
+    const t = () => I18N[state.lang];
+    const lbl = o => o[state.lang];
+
+    function getAngleLabel(ang) {
+      const tr = t();
+      if (ang === "side") return tr.angSide;
+      if (ang === "back") return tr.angBack;
+      if (ang === "top") return tr.angTop;
+      return tr.angFront;
+    }
+
+    function generateTacticalObstacle() {
+      const r = Math.random();
+      if (r < 0.56) {
+        const blockCount = Math.random() < 0.45 ? 2 : 1;
+        const lanes = [0, 1, 2];
+        const blocked = [];
+        while (blocked.length < blockCount) {
+          const pick = lanes.splice(Math.floor(Math.random() * lanes.length), 1)[0];
+          blocked.push(pick);
+        }
+        return { type: "lanes", blocked, style: Math.random() < 0.5 ? "crate" : "cart" };
+      } else if (r < 0.78) {
+        return { type: "low", blocked: [Math.floor(Math.random() * 3)], style: "barrier" };
+      } else {
+        return { type: "high", blocked: [Math.floor(Math.random() * 3)], style: "beam" };
+      }
+    }
+
+    // ====== 4. Language Switcher ======
+    function toggleLanguage() {
+      state.lang = state.lang === "en" ? "ar" : "en";
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      const tr = t();
+      document.getElementById("tBrandTitle").textContent = tr.brandTitle;
+      document.getElementById("tBrandSub").textContent = tr.brandSub;
+      document.getElementById("tPlayAgainTop").textContent = tr.playAgain;
+      document.getElementById("tStep1").textContent = tr.step1;
+      document.getElementById("tStep2").textContent = tr.step2;
+      document.getElementById("tStep3").textContent = tr.step3;
+      document.getElementById("tStartTitle").textContent = tr.startTitle;
+      document.getElementById("tStartDesc").textContent = tr.startDesc;
+      document.getElementById("tStartBtn").textContent = tr.startBtn;
+      document.getElementById("tGameOverTitle").textContent = tr.gameOverTitle;
+      document.getElementById("tGameOverDesc").textContent = tr.gameOverDesc(state.collected.length, state.waves.length);
+      document.getElementById("tRetryBtn").textContent = tr.retryBtn;
+      document.getElementById("tFinishTitle").textContent = tr.finishTitle;
+      document.getElementById("tFinishDesc").textContent = tr.finishDesc;
+      document.getElementById("tGoBenchBtn").textContent = tr.goBench;
+      document.getElementById("tLeft").textContent = tr.left;
+      document.getElementById("tRight").textContent = tr.right;
+      document.getElementById("tJump").textContent = tr.jump;
+      document.getElementById("tSlide").textContent = tr.slide;
+      document.getElementById("tBenchHint").textContent = tr.benchHint;
+      document.getElementById("tResetSnapBtn").textContent = tr.autoSnap;
+      document.getElementById("tFinishLbl").textContent = tr.finishLbl;
+      document.getElementById("tPartsListLbl").textContent = tr.partsListLbl;
+      document.getElementById("tProdNameLbl").textContent = tr.prodNameLbl;
+      document.getElementById("tTaglineLbl").textContent = tr.taglineLbl;
+      document.getElementById("tBackRunner").textContent = tr.backRunner;
+      document.getElementById("tGoBoxBtn").textContent = tr.goBox;
+      document.getElementById("tRenderBtn").textContent = tr.renderBtn;
+      document.getElementById("tAngFront").textContent = tr.angFront;
+      document.getElementById("tAngSide").textContent = tr.angSide;
+      document.getElementById("tAngBack").textContent = tr.angBack;
+      document.getElementById("tAngTop").textContent = tr.angTop;
+      document.getElementById("tScanText").textContent = tr.scanText;
+      document.getElementById("tScanSub").textContent = tr.scanSub;
+      document.getElementById("tRenderBackBtn").textContent = tr.renderBack;
+      document.getElementById("tRenderPngBtn").textContent = tr.renderPng;
+      document.getElementById("tCatalogBtn").textContent = tr.catalogBtn;
+      document.getElementById("tRenderPackBtn").textContent = tr.renderPack;
+      updateRenderCompareUI();
+      document.getElementById("viewFrontBtn").textContent = tr.frontView;
+      document.getElementById("viewSideBtn").textContent = tr.sideView;
+      document.getElementById("boxLabTxt").textContent = tr.labTxt;
+      document.getElementById("tThemeTitle").textContent = tr.themeTitle;
+      document.getElementById("tWinTitle").textContent = tr.winTitle;
+      document.getElementById("tBadgesTitle").textContent = tr.badgesTitle;
+      document.getElementById("tBoxNameLbl").textContent = tr.boxNameLbl;
+      document.getElementById("tBoxTagLbl").textContent = tr.boxTagLbl;
+      document.getElementById("tCreatorLbl").textContent = tr.creatorLbl;
+      document.getElementById("creatorInput").placeholder = tr.creatorPh;
+      document.getElementById("tBackBench").textContent = tr.backBench;
+      document.getElementById("tExportBtn").textContent = tr.exportBtn;
+      renderInventory();
+      updateHudText();
+      if (state.step === 2) renderWorkbench();
+      if (state.step === 3) updatePackaging();
+    }
+
+    // ====== 5. Navigation ======
+    function goStep(n) {
+      if (n === 2 && state.placedParts.length === 0) initBenchFromCollected();
+      state.step = n;
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(`screen-${n}`).classList.add("active");
+      document.querySelectorAll(".step-tab").forEach(tab => {
+        const s = Number(tab.dataset.step);
+        tab.classList.remove("active", "done");
+        if (s === n) tab.classList.add("active");
+        else if (s < n) tab.classList.add("done");
+      });
+      if (n === 2) renderWorkbench();
+      if (n === 3) {
+        if (!document.getElementById("boxNameInput").value.trim()) {
+          document.getElementById("boxNameInput").value = document.getElementById("prodNameInput").value.trim() || autoProjectName();
+        }
+        if (!document.getElementById("boxTagInput").value.trim()) {
+          document.getElementById("boxTagInput").value = document.getElementById("taglineInput").value.trim() || autoTagline();
+        }
+        updatePackaging();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderInventory() {
+      document.getElementById("inventoryTray").innerHTML = state.waves.map((w, i) => {
+        const item = state.collected[i];
+        return `
+          <div class="inv-slot ${item ? "filled" : ""}">
+            <div class="inv-slot-icon">${item ? item.icon : "❔"}</div>
+            <div class="inv-slot-name">${item ? lbl(item) : lbl(w)}</div>
+          </div>`;
+      }).join("");
+      document.getElementById("hudProgressFill").style.width = `${(state.collected.length / state.waves.length) * 100}%`;
+    }
+
+    function updateHeartsUI() {
+      document.getElementById("hudHearts").textContent = "❤️".repeat(Math.max(0, state.lives)) + "🖤".repeat(Math.max(0, 3 - state.lives));
+    }
+
+    function updateHudText() {
+      const idx = Math.min(state.waveIdx, state.waves.length - 1);
+      document.getElementById("hudWave").textContent = t().wave(idx + 1, state.waves.length);
+      if (state.phase === "obstacle") {
+        const ob = state.currentObstacle;
+        document.getElementById("hudCategory").textContent = ob.type === "lanes" ? t().dodgeHint : (ob.type === "low" ? t().jumpHint : t().slideHint);
+      } else {
+        document.getElementById("hudCategory").textContent = lbl(state.waves[idx]);
+      }
+      updateHeartsUI();
+    }
+
+    // ====== 6. Stage 1: Realistic Innovation Lab Corridor Renderer ======
+    const canvas = document.getElementById("runnerCanvas");
+    const ctx = canvas.getContext("2d");
+    let runnerX = 1;
+    let bobTime = 0;
+
+    function resizeRunner() {
+      const wrap = document.getElementById("runnerWrap");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = wrap.clientWidth * dpr;
+      canvas.height = wrap.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function moveLane(delta) { state.lane = Math.max(0, Math.min(2, state.lane + delta)); }
+    function triggerJump() {
+      if (!state.isJumping && state.step === 1) {
+        state.isJumping = true; state.slideTimer = 0; state.jumpVy = 12.6;
+      }
+    }
+    function triggerSlide() {
+      if (state.step === 1) {
+        if (state.isJumping) state.jumpVy = -14.0;
+        state.slideTimer = 40;
+      }
+    }
+
+    function startRunner() {
+      state.waves = generateFreshWaves();
+      state.collected = [];
+      state.placedParts = [];
+      state.angleImages = { front: null, side: null, back: null, top: null };
+      state.useHeroRender = false;
+      state.lives = 3;
+      state.invulnFrames = 0;
+      state.waveIdx = 0;
+      state.phase = "choice";
+      state.obstaclesLeftInGap = 0;
+      state.objProgress = 0;
+      state.particles = [];
+      state.jumpY = 0; state.jumpVy = 0; state.isJumping = false; state.slideTimer = 0; state.flashRed = 0;
+      state.runnerActive = true;
+      document.getElementById("startOverlay").classList.add("hidden");
+      document.getElementById("gameOverOverlay").classList.add("hidden");
+      document.getElementById("finishOverlay").classList.add("hidden");
+      renderInventory();
+      updateHudText();
+    }
+
+    function restartGame() {
+      document.getElementById("prodNameInput").value = "";
+      document.getElementById("taglineInput").value = "";
+      document.getElementById("boxNameInput").value = "";
+      document.getElementById("boxTagInput").value = "";
+      goStep(1);
+      startRunner();
+    }
+
+    function spawnBurst(x, y, color, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.2;
+        const spd = 2.0 + Math.random() * 4.0;
+        state.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.5, life: 1, color });
+      }
+    }
+
+    function showRunnerPopup(msg, isHit = false) {
+      const el = document.getElementById("collectPopup");
+      el.textContent = msg;
+      el.classList.toggle("hit", isHit);
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 720);
+    }
+
+    function runnerLoop() {
+      const W = canvas.clientWidth;
+      const H = canvas.clientHeight;
+      if (W > 0 && H > 0) {
+        const speedMult = 1 + state.waveIdx * 0.065;
+        bobTime += 0.13 * speedMult;
+        runnerX += (state.lane - runnerX) * 0.22;
+
+        if (state.isJumping) {
+          state.jumpY += state.jumpVy;
+          state.jumpVy -= 0.72;
+          if (state.jumpY <= 0) { state.jumpY = 0; state.jumpVy = 0; state.isJumping = false; }
+        }
+        if (state.slideTimer > 0) state.slideTimer--;
+        if (state.invulnFrames > 0) state.invulnFrames--;
+        if (state.flashRed > 0) state.flashRed -= 0.045;
+
+        const horizonY = H * 0.24;
+        const topW = W * 0.24;
+        const botW = W * 0.90;
+        const cx = W / 2;
+
+        const ceilGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        ceilGrad.addColorStop(0, "#1e293b"); ceilGrad.addColorStop(1, "#475569");
+        ctx.fillStyle = ceilGrad; ctx.fillRect(0, 0, W, horizonY);
+
+        const wallGradL = ctx.createLinearGradient(0, 0, cx - topW / 2, H);
+        wallGradL.addColorStop(0, "#cbd5e1"); wallGradL.addColorStop(0.55, "#94a3b8"); wallGradL.addColorStop(1, "#64748b");
+        ctx.fillStyle = wallGradL; ctx.fillRect(0, horizonY * 0.2, W, H);
+
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0);
+        ctx.lineTo(cx + topW / 2, horizonY); ctx.lineTo(cx - topW / 2, horizonY); ctx.closePath();
+        ctx.fillStyle = ceilGrad; ctx.fill();
+
+        for (let i = 0; i < 6; i++) {
+          const p = (bobTime * 0.1 + i / 6) % 1;
+          const ease = Math.pow(p, 1.5);
+          const ly = horizonY * (1 - ease);
+          const lw = topW * 0.55 + (W * 0.42) * ease;
+          ctx.fillStyle = `rgba(248, 250, 252, ${0.45 + 0.45 * ease})`;
+          ctx.fillRect(cx - lw / 2, ly - 3 * ease, lw, Math.max(2, 7 * ease));
+        }
+
+        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(cx - topW / 2, horizonY - 22, topW, 24);
+        ctx.fillStyle = "#94a3b8"; ctx.fillRect(cx - topW / 2, horizonY - 24, topW, 4);
+
+        ctx.beginPath();
+        ctx.moveTo(cx - topW / 2, horizonY); ctx.lineTo(cx + topW / 2, horizonY);
+        ctx.lineTo(cx + botW / 2, H); ctx.lineTo(cx - botW / 2, H); ctx.closePath();
+        const floorGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+        floorGrad.addColorStop(0, "#64748b"); floorGrad.addColorStop(0.4, "#94a3b8"); floorGrad.addColorStop(1, "#cbd5e1");
+        ctx.fillStyle = floorGrad; ctx.fill();
+
+        ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cx - topW / 2, horizonY); ctx.lineTo(cx - botW / 2, H);
+        ctx.moveTo(cx + topW / 2, horizonY); ctx.lineTo(cx + botW / 2, H); ctx.stroke();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.72)"; ctx.lineWidth = 2.5; ctx.setLineDash([16, 14]);
+        [1/3, 2/3].forEach(f => {
+          ctx.beginPath();
+          ctx.moveTo(cx - topW / 2 + topW * f, horizonY); ctx.lineTo(cx - botW / 2 + botW * f, H); ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.12)"; ctx.lineWidth = 2;
+        for (let i = 0; i < 8; i++) {
+          const p = (bobTime * 0.1 + i / 8) % 1;
+          const ease = Math.pow(p, 1.65);
+          const y = horizonY + ease * (H - horizonY);
+          const w = topW + (botW - topW) * ease;
+          ctx.beginPath(); ctx.moveTo(cx - w / 2, y); ctx.lineTo(cx + w / 2, y); ctx.stroke();
+        }
+
+        ctx.strokeStyle = "rgba(30, 41, 59, 0.25)"; ctx.lineWidth = 3;
+        for (let i = 0; i < 6; i++) {
+          const p = (bobTime * 0.1 + i / 6) % 1;
+          const ease = Math.pow(p, 1.65);
+          const w = topW + (botW - topW) * ease;
+          const y = horizonY + ease * (H - horizonY);
+          ctx.beginPath();
+          ctx.moveTo(cx - w / 2, 0); ctx.lineTo(cx - w / 2, y);
+          ctx.moveTo(cx + w / 2, 0); ctx.lineTo(cx + w / 2, y); ctx.stroke();
+        }
+
+        if (state.runnerActive && state.waveIdx < state.waves.length) {
+          state.objProgress += (state.phase === "obstacle" ? 0.0088 : 0.008) * speedMult;
+          const p = Math.min(1, state.objProgress);
+          const eased = Math.pow(p, 1.55);
+          const oy = horizonY + eased * (H * 0.8 - horizonY);
+          const ow = topW + (botW - topW) * eased;
+
+          if (state.phase === "choice") {
+            const wave = state.waves[state.waveIdx];
+            const cardW = Math.max(60, (ow / 3) * 0.84);
+            const cardH = Math.max(46, 80 * (0.45 + 0.55 * eased));
+            wave.options.forEach((opt, i) => {
+              const lx = cx - ow / 2 + (ow / 3) * (i + 0.5);
+              const isTarget = i === state.lane;
+              ctx.save();
+              ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+              ctx.beginPath(); ctx.ellipse(lx, oy + 4, cardW * 0.42, 6 * (0.5 + 0.5 * eased), 0, 0, Math.PI * 2); ctx.fill();
+
+              ctx.translate(lx, oy - cardH / 2);
+              ctx.fillStyle = isTarget ? "#ffffff" : "rgba(241, 245, 249, 0.94)";
+              ctx.strokeStyle = isTarget ? "#0ea5e9" : "#64748b";
+              ctx.lineWidth = isTarget ? 4 : 2;
+              roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 12);
+              ctx.fill(); ctx.stroke();
+
+              ctx.font = `${Math.max(15, 26 * (0.5 + 0.5 * eased))}px Arial`;
+              ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText(opt.icon, 0, -cardH * 0.14);
+
+              ctx.fillStyle = "#0f172a";
+              ctx.font = `bold ${Math.max(9, 11.5 * (0.65 + 0.35 * eased))}px Tahoma, Arial, sans-serif`;
+              ctx.fillText(lbl(opt), 0, cardH * 0.24);
+              ctx.restore();
+            });
+
+            if (state.objProgress >= 1) {
+              const picked = wave.options[state.lane];
+              state.collected.push({ ...picked, waveIdx: state.waveIdx });
+              const hitX = cx - botW / 2 + (botW / 3) * (state.lane + 0.5);
+              spawnBurst(hitX, H * 0.78, picked.color, 18);
+              showRunnerPopup(t().collected, false);
+              renderInventory();
+              state.objProgress = 0;
+              state.waveIdx++;
+              if (state.waveIdx >= state.waves.length) {
+                state.runnerActive = false;
+                initBenchFromCollected();
+                setTimeout(() => document.getElementById("finishOverlay").classList.remove("hidden"), 350);
+              } else {
+                state.phase = "obstacle";
+                state.obstaclesLeftInGap = 2;
+                state.currentObstacle = generateTacticalObstacle();
+                state.obstacleHitChecked = false;
+                updateHudText();
+              }
+            }
+          } else {
+            const ob = state.currentObstacle;
+            const scale = 0.36 + 0.64 * eased;
+            const laneW = ow / 3;
+
+            ob.blocked.forEach(laneIdx => {
+              const lx = cx - ow / 2 + laneW * (laneIdx + 0.5);
+              ctx.save();
+              ctx.translate(lx, oy);
+              if (ob.type === "lanes") {
+                ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+                ctx.beginPath(); ctx.ellipse(0, 4, laneW * 0.42, 10 * scale, 0, 0, Math.PI * 2); ctx.fill();
+                if (ob.style === "crate") {
+                  const cw = laneW * 0.72, ch = 82 * scale;
+                  ctx.fillStyle = "#b45309"; roundRect(ctx, -cw / 2, -ch, cw, ch, 8 * scale); ctx.fill();
+                  ctx.strokeStyle = "#78350f"; ctx.lineWidth = Math.max(2, 3 * scale); ctx.stroke();
+                  ctx.fillStyle = "#d97706"; ctx.fillRect(-cw / 2 + 6 * scale, -ch + 8 * scale, cw - 12 * scale, ch - 16 * scale);
+                  ctx.strokeStyle = "#78350f";
+                  ctx.beginPath(); ctx.moveTo(-cw / 2, -ch); ctx.lineTo(cw / 2, 0); ctx.moveTo(cw / 2, -ch); ctx.lineTo(-cw / 2, 0); ctx.stroke();
+                } else {
+                  const cw = laneW * 0.68, ch = 74 * scale;
+                  ctx.fillStyle = "#334155"; roundRect(ctx, -cw / 2, -ch, cw, ch * 0.78, 6 * scale); ctx.fill();
+                  ctx.fillStyle = "#0ea5e9"; ctx.fillRect(-cw * 0.34, -ch + 10 * scale, cw * 0.68, ch * 0.34);
+                  ctx.fillStyle = "#0f172a";
+                  ctx.beginPath(); ctx.arc(-cw * 0.32, -6 * scale, 7 * scale, 0, Math.PI * 2); ctx.arc(cw * 0.32, -6 * scale, 7 * scale, 0, Math.PI * 2); ctx.fill();
+                }
+              } else if (ob.type === "low") {
+                const bw = laneW * 0.84, bh = 36 * scale;
+                ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+                ctx.beginPath(); ctx.ellipse(0, 4, bw * 0.48, 7 * scale, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#f59e0b"; roundRect(ctx, -bw / 2, -bh, bw, bh, 6 * scale); ctx.fill();
+                ctx.strokeStyle = "#0f172a"; ctx.lineWidth = Math.max(2, 6 * scale);
+                for (let x = -bw / 2 + 10 * scale; x < bw / 2 - 4 * scale; x += 22 * scale) {
+                  ctx.beginPath(); ctx.moveTo(x, -bh); ctx.lineTo(x + 10 * scale, 0); ctx.stroke();
+                }
+                ctx.fillStyle = "#0f172a"; ctx.font = `900 ${Math.max(9, 12 * scale)}px Tahoma, Arial, sans-serif`; ctx.textAlign = "center";
+                ctx.fillText("▲", 0, -bh - 8 * scale);
+              } else {
+                const bw = laneW * 0.88, bh = 32 * scale, clr = 46 * scale;
+                ctx.fillStyle = "#475569";
+                ctx.fillRect(-bw / 2, -clr - bh, 8 * scale, clr + bh);
+                ctx.fillRect(bw / 2 - 8 * scale, -clr - bh, 8 * scale, clr + bh);
+                ctx.fillStyle = "#ef4444"; roundRect(ctx, -bw / 2, -clr - bh, bw, bh, 6 * scale); ctx.fill();
+                ctx.fillStyle = "#fff"; ctx.font = `900 ${Math.max(9, 13 * scale)}px Tahoma, Arial, sans-serif`; ctx.textAlign = "center";
+                ctx.fillText("▼", 0, -clr - bh / 2 + 4 * scale);
+              }
+              ctx.restore();
+            });
+
+            if (!state.obstacleHitChecked && state.objProgress >= 0.86) {
+              state.obstacleHitChecked = true;
+              const inBlockedLane = ob.blocked.includes(state.lane);
+              let hit = false;
+              if (inBlockedLane) {
+                if (ob.type === "lanes") hit = true;
+                else if (ob.type === "low") hit = state.jumpY <= 20;
+                else if (ob.type === "high") hit = state.slideTimer <= 0;
+              }
+              if (hit && state.invulnFrames <= 0) {
+                state.lives--;
+                state.invulnFrames = 48;
+                state.flashRed = 0.55;
+                updateHeartsUI();
+                const wrap = document.getElementById("runnerWrap");
+                wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake");
+                const hitX = cx - (botW * 0.88) / 2 + botW * 0.88 * ((runnerX + 0.5) / 3);
+                spawnBurst(hitX, H * 0.8, "#ef4444", 22);
+                showRunnerPopup(t().obstacleHit, true);
+
+                if (state.lives <= 0) {
+                  state.runnerActive = false;
+                  document.getElementById("tGameOverDesc").textContent = t().gameOverDesc(state.collected.length, state.waves.length);
+                  setTimeout(() => document.getElementById("gameOverOverlay").classList.remove("hidden"), 260);
+                }
+              }
+            }
+
+            if (state.objProgress >= 1 && state.lives > 0) {
+              state.objProgress = 0;
+              state.obstacleHitChecked = false;
+              state.obstaclesLeftInGap--;
+              if (state.obstaclesLeftInGap > 0) state.currentObstacle = generateTacticalObstacle();
+              else state.phase = "choice";
+              updateHudText();
+            }
+          }
+        }
+
+        const rLaneFrac = (runnerX + 0.5) / 3;
+        const rx = cx - (botW * 0.88) / 2 + botW * 0.88 * rLaneFrac;
+        const groundY = H * 0.84;
+        const isSliding = state.slideTimer > 0;
+        const ry = groundY - state.jumpY + (isSliding ? 14 : Math.sin(bobTime * 1.4) * 3.5);
+        const shadowScale = Math.max(0.42, 1 - state.jumpY / 130);
+
+        ctx.save();
+        if (state.invulnFrames > 0 && Math.floor(state.invulnFrames / 5) % 2 === 0) ctx.globalAlpha = 0.4;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+        ctx.beginPath(); ctx.ellipse(rx, groundY + 26, 28 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.translate(rx, ry);
+        if (isSliding) ctx.scale(1.18, 0.56);
+        ctx.fillStyle = "#0284c7"; roundRect(ctx, -18, -10, 36, 30, 12); ctx.fill();
+        ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; roundRect(ctx, -20, -38, 40, 28, 12); ctx.fill();
+        ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = "#0f172a"; roundRect(ctx, -14, -31, 28, 13, 6); ctx.fill();
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath(); ctx.arc(-6, -24.5, 3, 0, Math.PI * 2); ctx.arc(6, -24.5, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(0, -43, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        state.particles = state.particles.filter(pt => pt.life > 0);
+        state.particles.forEach(pt => {
+          pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.036;
+          ctx.globalAlpha = Math.max(0, pt.life);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        if (state.flashRed > 0) {
+          ctx.fillStyle = `rgba(239, 68, 68, ${state.flashRed})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+      requestAnimationFrame(runnerLoop);
+    }
+
+    let tStartX = null, tStartY = null;
+    canvas.addEventListener("touchstart", e => { tStartX = e.touches[0].clientX; tStartY = e.touches[0].clientY; }, { passive: true });
+    canvas.addEventListener("touchend", e => {
+      if (tStartX === null) return;
+      const dx = e.changedTouches[0].clientX - tStartX;
+      const dy = e.changedTouches[0].clientY - tStartY;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 26) moveLane(dx > 0 ? 1 : -1);
+      else if (Math.abs(dy) > 26) { if (dy < 0) triggerJump(); else triggerSlide(); }
+      tStartX = null; tStartY = null;
+    }, { passive: true });
+
+    window.addEventListener("keydown", e => {
+      if (state.step !== 1) return;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") moveLane(-1);
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") moveLane(1);
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") triggerJump();
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") triggerSlide();
+    });
+
+    // ====== 7. Stage 2: Realistic Build Bench & 4-ANGLE PHOTOREALISTIC RENDER ======
+    function getRealisticPartSVG(id, col, finish, uid) {
+      const c = col || "#94a3b8";
+      const op = finish === "glassy" ? 0.72 : 1;
+      const sheen = finish === "metallic" ? 0.52 : finish === "glassy" ? 0.68 : 0.16;
+      const gid = `rg_${uid}_${id}`;
+      const defs = `
+        <defs>
+          <linearGradient id="${gid}" x1="10%" y1="0%" x2="90%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="${sheen}"/>
+            <stop offset="28%" stop-color="${c}" stop-opacity="${op}"/>
+            <stop offset="100%" stop-color="#0b1120" stop-opacity="${op}"/>
+          </linearGradient>
+        </defs>`;
+      let body = "";
+      switch (id) {
+        case "capsule":
+          body = `<rect x="-66" y="-110" width="132" height="220" rx="46" fill="url(#${gid})" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+                  <rect x="-52" y="-94" width="104" height="188" rx="34" fill="#090f1d" stroke="#334155" stroke-width="1.5"/>`;
+          break;
+        case "drone":
+          body = `<path d="M-112 -46 L112 46 M112 -46 L-112 46" stroke="#334155" stroke-width="12" stroke-linecap="round"/>
+                  <circle cx="-102" cy="-42" r="24" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="14 6"/>
+                  <circle cx="102" cy="-42" r="24" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="14 6"/>
+                  <circle cx="-102" cy="42" r="24" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="14 6"/>
+                  <circle cx="102" cy="42" r="24" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="14 6"/>
+                  <rect x="-58" y="-58" width="116" height="116" rx="30" fill="url(#${gid})" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>`;
+          break;
+        case "cube":
+          body = `<rect x="-82" y="-82" width="164" height="164" rx="28" fill="url(#${gid})" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+                  <rect x="-62" y="-62" width="124" height="124" rx="18" fill="#0c1324" opacity="0.72" stroke="#334155" stroke-width="1.5"/>`;
+          break;
+        case "aluminum":
+        case "polymer":
+        case "carbon":
+          body = `<rect x="-58" y="-12" width="116" height="24" rx="12" fill="url(#${gid})" stroke="rgba(255,255,255,0.5)" stroke-width="1.8"/>`;
+          break;
+        case "solar":
+          body = `<rect x="-42" y="-18" width="84" height="36" rx="7" fill="#0b2447" stroke="${c}" stroke-width="2.4"/>`;
+          break;
+        case "liion":
+          body = `<rect x="-34" y="-16" width="62" height="32" rx="6" fill="url(#${gid})" stroke="${c}" stroke-width="2.2"/>
+                  <rect x="-26" y="-8" width="12" height="16" rx="2" fill="#34d399"/><rect x="-10" y="-8" width="12" height="16" rx="2" fill="#34d399"/>`;
+          break;
+        case "dynamo":
+          body = `<circle cx="0" cy="0" r="24" fill="#0f172a" stroke="${c}" stroke-width="3"/><circle cx="0" cy="0" r="14" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="6 4"/>`;
+          break;
+        case "lidar":
+          body = `<rect x="-26" y="-26" width="52" height="52" rx="14" fill="#090f1d" stroke="${c}" stroke-width="2.4"/><circle cx="0" cy="0" r="16" fill="#1e3a8a" stroke="${c}" stroke-width="2"/><circle cx="0" cy="0" r="8" fill="#020617"/>`;
+          break;
+        case "thermal":
+          body = `<rect x="-32" y="-18" width="64" height="36" rx="10" fill="#1e293b" stroke="${c}" stroke-width="2.2"/><circle cx="-12" cy="0" r="11" fill="#be123c" stroke="#fda4af" stroke-width="1.5"/>`;
+          break;
+        case "mic":
+          body = `<rect x="-18" y="-24" width="36" height="48" rx="18" fill="url(#${gid})" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>`;
+          break;
+        case "oled":
+          body = `<rect x="-44" y="-22" width="88" height="44" rx="9" fill="#020617" stroke="${c}" stroke-width="2.4"/><rect x="-36" y="-14" width="72" height="28" rx="5" fill="#082f49"/>`;
+          break;
+        case "eink":
+          body = `<rect x="-42" y="-22" width="84" height="44" rx="7" fill="#e2e8f0" stroke="${c}" stroke-width="2.4"/>`;
+          break;
+        case "matrix":
+          body = `<rect x="-40" y="-20" width="80" height="40" rx="8" fill="#022c22" stroke="${c}" stroke-width="2.2"/>`;
+          break;
+        case "maglock":
+          body = `<circle cx="0" cy="0" r="22" fill="none" stroke="${c}" stroke-width="6"/>`;
+          break;
+        case "waterseal":
+          body = `<rect x="-24" y="-20" width="48" height="40" rx="12" fill="url(#${gid})" stroke="${c}" stroke-width="2.5"/>`;
+          break;
+        case "foldwing":
+          body = `<path d="M-38 14 C-22 -18 10 -24 42 -10 C22 2 6 8 -10 16 Z" fill="url(#${gid})" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>`;
+          break;
+        default:
+          body = `<rect x="-26" y="-26" width="52" height="52" rx="12" fill="url(#${gid})" stroke="${c}" stroke-width="2"/>`;
+      }
+      return `${defs}<g>${body}</g>`;
+    }
+
+    function autoProjectName() {
+      const base = state.collected[0] ? lbl(state.collected[0]) : (state.lang === "en" ? "Aura Device" : "جهاز أورا");
+      return state.lang === "en" ? `${base} Pro` : `${base} برو`;
+    }
+    function autoTagline() {
+      const mat = state.collected[1] ? lbl(state.collected[1]) : "";
+      const pwr = state.collected[2] ? lbl(state.collected[2]) : "";
+      return [mat, pwr].filter(Boolean).join(" • ") || (state.lang === "en" ? "Precision Engineered Prototype" : "نموذج صناعي دقيق");
+    }
+
+    function initBenchFromCollected() {
+      const items = state.collected.length ? state.collected : state.waves.map(w => w.options[0]);
+      const snap = [
+        { x: 200, y: 205, scale: 1.05 },
+        { x: 200, y: 312, scale: 0.92 },
+        { x: 200, y: 86,  scale: 0.85 },
+        { x: 200, y: 156, scale: 0.78 },
+        { x: 200, y: 238, scale: 0.88 },
+        { x: 292, y: 205, scale: 0.8 }
+      ];
+      state.placedParts = items.slice(0, 6).map((item, i) => ({
+        uid: state.nextUid++, id: item.id, en: item.en, ar: item.ar, icon: item.icon,
+        x: snap[i].x, y: snap[i].y, scale: snap[i].scale, rot: 0, color: item.color || "#94a3b8"
+      }));
+      state.selectedUid = state.placedParts[0].uid;
+      document.getElementById("prodNameInput").value = autoProjectName();
+      document.getElementById("taglineInput").value = autoTagline();
+    }
+
+    function resetSnapLayout() { initBenchFromCollected(); renderWorkbench(); }
+
+    function buildProductSVG(interactive = false) {
+      const shadow = `<ellipse cx="200" cy="346" rx="110" ry="18" fill="rgba(0,0,0,0.58)"/>`;
+      const parts = state.placedParts.map(p => {
+        const isSel = interactive && p.uid === state.selectedUid;
+        const ring = isSel ? `<circle cx="0" cy="0" r="36" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>` : "";
+        return `<g class="${interactive ? "wb-part" : ""}" data-uid="${p.uid}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.rot}) scale(${p.scale.toFixed(2)})">${getRealisticPartSVG(p.id, p.color, state.finish, p.uid)}${ring}</g>`;
+      }).join("");
+      return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${shadow}${parts}</svg>`;
+    }
+
+    // Distinct Realistic Offline Procedural Canvas Fallback for ALL 4 Angles
+    function drawOfflineAngleToCanvas(c, angle) {
+      const W = c.width, H = c.height;
+      const g = c.getContext("2d");
+      const mainCol = state.placedParts[0] ? state.placedParts[0].color : "#94a3b8";
+      const accentCol = state.placedParts[3] ? state.placedParts[3].color : "#38bdf8";
+
+      // Studio softbox backdrop
+      const bg = g.createRadialGradient(W / 2, H * 0.25, 30, W / 2, H * 0.55, W * 0.72);
+      bg.addColorStop(0, "#334155");
+      bg.addColorStop(0.55, "#0f172a");
+      bg.addColorStop(1, "#020617");
+      g.fillStyle = bg;
+      g.fillRect(0, 0, W, H);
+
+      // Floor plane + soft reflection pedestal
+      g.fillStyle = "rgba(255,255,255,0.04)";
+      g.fillRect(0, H * 0.72, W, H * 0.28);
+      g.fillStyle = "rgba(0,0,0,0.58)";
+      g.beginPath(); g.ellipse(W / 2, H * 0.77, W * 0.28, H * 0.045, 0, 0, Math.PI * 2); g.fill();
+
+      const cx = W / 2, cy = H * 0.45;
+      g.save();
+
+      if (angle === "front") {
+        // Front 3/4 Hero Device
+        const bw = W * 0.34, bh = H * 0.54;
+        const grad = g.createLinearGradient(cx - bw/2, cy - bh/2, cx + bw/2, cy + bh/2);
+        grad.addColorStop(0, "#f8fafc");
+        grad.addColorStop(0.28, mainCol);
+        grad.addColorStop(1, "#0f172a");
+        g.fillStyle = grad;
+        roundRect(g, cx - bw/2, cy - bh/2, bw, bh, 46); g.fill();
+        g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = 3; g.stroke();
+        // Screen bezel
+        g.fillStyle = "#090f1d";
+        roundRect(g, cx - bw*0.42, cy - bh*0.43, bw*0.84, bh*0.86, 34); g.fill();
+        // Active glowing OLED band
+        const scrGrad = g.createLinearGradient(cx - bw*0.35, cy - bh*0.3, cx + bw*0.35, cy + bh*0.2);
+        scrGrad.addColorStop(0, accentCol); scrGrad.addColorStop(1, "#0f172a");
+        g.fillStyle = scrGrad;
+        roundRect(g, cx - bw*0.34, cy - bh*0.28, bw*0.68, bh*0.36, 18); g.fill();
+        // Optical sensor lens
+        g.fillStyle = "#020617"; g.beginPath(); g.arc(cx, cy - bh*0.36, 14, 0, Math.PI * 2); g.fill();
+        g.fillStyle = accentCol; g.beginPath(); g.arc(cx, cy - bh*0.36, 6, 0, Math.PI * 2); g.fill();
+        // Bottom speaker grille
+        g.fillStyle = "rgba(255,255,255,0.22)";
+        for (let i = -3; i <= 3; i++) { g.beginPath(); g.arc(cx + i * 14, cy + bh*0.36, 3, 0, Math.PI * 2); g.fill(); }
+      } else if (angle === "side") {
+        // Slim Side Profile showing machined buttons & thickness
+        const sw = W * 0.11, sh = H * 0.56;
+        const grad = g.createLinearGradient(cx - sw/2, cy, cx + sw/2, cy);
+        grad.addColorStop(0, "#1e293b"); grad.addColorStop(0.35, mainCol); grad.addColorStop(0.6, "#f8fafc"); grad.addColorStop(1, "#0f172a");
+        g.fillStyle = grad;
+        roundRect(g, cx - sw/2, cy - sh/2, sw, sh, 28); g.fill();
+        g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 2.5; g.stroke();
+        // Side machined tactile buttons
+        g.fillStyle = "#cbd5e1";
+        roundRect(g, cx + sw/2 - 2, cy - sh*0.24, 10, 48, 4); g.fill();
+        roundRect(g, cx + sw/2 - 2, cy - sh*0.08, 10, 74, 4); g.fill();
+        // Chamfer accent strip & LED status dot
+        g.fillStyle = accentCol;
+        g.beginPath(); g.arc(cx, cy - sh*0.34, 5.5, 0, Math.PI * 2); g.fill();
+        // Precision USB-C port silhouette at bottom
+        g.fillStyle = "#020617";
+        roundRect(g, cx - 10, cy + sh/2 - 8, 20, 6, 3); g.fill();
+      } else if (angle === "back") {
+        // Back View showing battery panel, cooling vents & ports
+        const bw = W * 0.34, bh = H * 0.54;
+        const grad = g.createLinearGradient(cx - bw/2, cy - bh/2, cx + bw/2, cy + bh/2);
+        grad.addColorStop(0, mainCol); grad.addColorStop(0.75, "#1e293b"); grad.addColorStop(1, "#020617");
+        g.fillStyle = grad;
+        roundRect(g, cx - bw/2, cy - bh/2, bw, bh, 42); g.fill();
+        g.strokeStyle = "rgba(255,255,255,0.4)"; g.lineWidth = 3; g.stroke();
+        // Camera / Sensor array island
+        g.fillStyle = "#0f172a";
+        roundRect(g, cx - bw*0.36, cy - bh*0.40, bw*0.34, bw*0.34, 20); g.fill();
+        g.strokeStyle = accentCol; g.lineWidth = 2; g.stroke();
+        g.fillStyle = "#020617"; g.beginPath(); g.arc(cx - bw*0.19, cy - bh*0.28, 16, 0, Math.PI * 2); g.fill();
+        g.fillStyle = accentCol; g.beginPath(); g.arc(cx - bw*0.19, cy - bh*0.28, 7, 0, Math.PI * 2); g.fill();
+        // Ventilation slots
+        g.fillStyle = "rgba(2,6,23,0.75)";
+        for (let r = 0; r < 5; r++) {
+          roundRect(g, cx - bw*0.28, cy + bh*0.08 + r * 14, bw*0.56, 6, 3); g.fill();
+        }
+        // Corner hex screws
+        g.fillStyle = "#cbd5e1";
+        [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([dx, dy]) => {
+          g.beginPath(); g.arc(cx + dx * bw*0.38, cy + dy * bh*0.40, 4.5, 0, Math.PI * 2); g.fill();
+        });
+        // Mag-lock wireless coil ring
+        g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 5;
+        g.beginPath(); g.arc(cx, cy - bh*0.02, bw*0.16, 0, Math.PI * 2); g.stroke();
+      } else {
+        // Top / Detail Macro Shot showing concentric optical lens & surface texture
+        const R = Math.min(W, H) * 0.31;
+        g.fillStyle = mainCol;
+        g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+        // Brushed metallic bevel rings
+        [0.92, 0.78, 0.62, 0.44, 0.28].forEach((f, idx) => {
+          g.strokeStyle = idx % 2 === 0 ? "rgba(255,255,255,0.38)" : "rgba(0,0,0,0.65)";
+          g.lineWidth = idx === 1 ? 8 : 3;
+          g.beginPath(); g.arc(cx, cy, R * f, 0, Math.PI * 2); g.stroke();
+        });
+        // Sapphire glass lens core
+        const lensGrad = g.createRadialGradient(cx - 28, cy - 28, 8, cx, cy, R * 0.42);
+        lensGrad.addColorStop(0, "#ffffff");
+        lensGrad.addColorStop(0.22, accentCol);
+        lensGrad.addColorStop(0.7, "#0f172a");
+        lensGrad.addColorStop(1, "#020617");
+        g.fillStyle = lensGrad;
+        g.beginPath(); g.arc(cx, cy, R * 0.42, 0, Math.PI * 2); g.fill();
+        // Specular highlight arc
+        g.strokeStyle = "rgba(255,255,255,0.65)"; g.lineWidth = 6;
+        g.beginPath(); g.arc(cx, cy, R * 0.34, -Math.PI * 0.78, -Math.PI * 0.32); g.stroke();
+      }
+      g.restore();
+
+      // Subtle angle watermark tag in corner
+      g.fillStyle = "rgba(255,255,255,0.42)";
+      g.font = "bold 18px Tahoma, Arial, sans-serif";
+      g.textAlign = "right";
+      g.fillText(`${getAngleLabel(angle)} • ${state.finish.toUpperCase()}`, W - 24, H - 24);
+    }
+
+    function getOfflineAngleCanvas(angle, size = 720) {
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      drawOfflineAngleToCanvas(c, angle);
+      return c;
+    }
+
+    function buildHeroRenderSVG() {
+      const accent = state.placedParts[0] ? state.placedParts[0].color : "#94a3b8";
+      const defs = `<defs><radialGradient id="heroAO" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity="0.72"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="heroRim" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity="0.75"/><stop offset="50%" stop-color="${accent}" stop-opacity="0.4"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0.6"/></linearGradient></defs>`;
+      const parts = state.placedParts.map(p => `<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.rot}) scale(${p.scale.toFixed(2)})">${getRealisticPartSVG(p.id, p.color, state.finish === "matte" ? "metallic" : state.finish, "h_" + p.uid)}</g>`).join("");
+      return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${defs}<ellipse cx="200" cy="348" rx="124" ry="22" fill="url(#heroAO)"/><rect x="82" y="64" width="236" height="272" rx="56" fill="rgba(15,23,42,0.32)" stroke="url(#heroRim)" stroke-width="2.4"/>${parts}</svg>`;
+    }
+
+    async function openStudioRender() {
+      state.renderCompareMode = "final";
+      state.currentAngle = "front";
+      document.getElementById("renderOverlay").classList.add("open");
+      const name = document.getElementById("prodNameInput").value.trim() || autoProjectName();
+      const tag = document.getElementById("taglineInput").value.trim() || autoTagline();
+      document.getElementById("renderTitle").textContent = name;
+      document.getElementById("renderSub").textContent = tag;
+      renderSpecsStrip();
+      await selectRenderAngle("front");
+    }
+
+    async function selectRenderAngle(angle) {
+      state.currentAngle = angle;
+      state.renderCompareMode = "final";
+      document.querySelectorAll(".angle-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.angle === angle);
+      });
+
+      if (state.angleImages[angle]) {
+        document.getElementById("scanLoader").classList.add("hidden");
+        updateRenderCompareUI();
+        return;
+      }
+
+      const loader = document.getElementById("scanLoader");
+      loader.classList.remove("hidden");
+
+      const name = document.getElementById("prodNameInput").value.trim() || autoProjectName();
+      const partsList = (state.collected.length ? state.collected : state.placedParts).map(p => p.en).join(", ");
+      const mainColor = state.placedParts[0] ? state.placedParts[0].color : "silver titanium";
+      const anglePrompts = {
+        front: "front 3/4 hero studio product photography",
+        side: "exact slim side profile orthographic view showing machined buttons, chamfered edges, and device thickness",
+        back: "rear back view showing precision cooling vents, battery panel, camera island, screws, and wireless coil",
+        top: "extreme top-down macro detail shot showcasing concentric optical glass lens, brushed texture, and surface finish"
+      };
+      const prompt = `Ultra-realistic commercial 4K industrial design ${anglePrompts[angle]} of a real hardware gadget called "${name}". Built from: ${partsList}. Surface finish: ${state.finish}. Primary accent color: ${mainColor}. Resting on a minimalist matte dark studio pedestal, dramatic softbox rim lighting, subtle glossy reflection, razor sharp details, Apple/Sony keynote style, no text labels, no watermarks.`;
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "1:1" } }
+          })
+        });
+        if (response.ok) {
+          const result = await response.json();
+          const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+          if (part && part.inlineData?.data) {
+            state.angleImages[angle] = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+          }
+        }
+      } catch (_) {}
+
+      loader.classList.add("hidden");
+      updateRenderCompareUI();
+    }
+
+    function closeStudioRender() { document.getElementById("renderOverlay").classList.remove("open"); }
+    function toggleRenderCompare() { state.renderCompareMode = state.renderCompareMode === "final" ? "assembly" : "final"; updateRenderCompareUI(); }
+
+    function updateRenderCompareUI() {
+      const tr = t();
+      const ang = state.currentAngle;
+      const angLabel = getAngleLabel(ang);
+      const isFinal = state.renderCompareMode === "final";
+      const hasAI = !!state.angleImages[ang];
+      document.getElementById("tRenderBadge").textContent = !isFinal ? tr.renderBadgeAsm : (hasAI ? tr.renderBadgeAI(angLabel) : tr.renderBadgeFB(angLabel));
+      document.getElementById("tCompareBtn").textContent = isFinal ? tr.compareToAsm : tr.compareToFinal;
+
+      const wrap = document.getElementById("renderHeroWrap");
+      if (!wrap) return;
+      if (!isFinal) {
+        wrap.innerHTML = buildProductSVG(false);
+      } else if (hasAI) {
+        wrap.innerHTML = `<img src="${state.angleImages[ang]}" alt="${angLabel}" />`;
+      } else {
+        wrap.innerHTML = "";
+        wrap.appendChild(getOfflineAngleCanvas(ang, 720));
+      }
+    }
+
+    function renderSpecsStrip() {
+      const tr = t();
+      const fin = FINISHES.find(f => f.id === state.finish) || FINISHES[1];
+      const specs = [
+        { k: tr.specMaterial, v: state.collected[1] ? lbl(state.collected[1]) : "Aluminum" },
+        { k: tr.specPower, v: state.collected[2] ? lbl(state.collected[2]) : "Li-Ion" },
+        { k: tr.specFeature, v: state.collected[5] ? lbl(state.collected[5]) : "Mag-Lock" },
+        { k: tr.specFinish, v: lbl(fin) }
+      ];
+      document.getElementById("renderSpecs").innerHTML = specs.map(s => `<div class="spec-card"><div class="spec-k">${s.k}</div><div class="spec-v">${s.v}</div></div>`).join("");
+    }
+
+    function packRenderedToBox() { state.useHeroRender = true; closeStudioRender(); goStep(3); }
+
+    function exportCurrentAnglePNG() {
+      const tr = t();
+      const ang = state.currentAngle;
+      if (state.angleImages[ang]) {
+        const a = document.createElement("a"); a.download = `product-${ang}.png`; a.href = state.angleImages[ang]; a.click();
+        showToast(tr.heroSavedToast); return;
+      }
+      const c = getOfflineAngleCanvas(ang, 1080);
+      const a = document.createElement("a"); a.download = `product-${ang}.png`; a.href = c.toDataURL("image/png"); a.click();
+      showToast(tr.heroSavedToast);
+    }
+
+    // Export 2x2 4-Angle Catalog Sheet PNG
+    async function exportCatalogSheetPNG() {
+      const tr = t();
+      const name = document.getElementById("prodNameInput").value.trim() || autoProjectName();
+      const tag = document.getElementById("taglineInput").value.trim() || autoTagline();
+      const W = 1200, H = 1360;
+      const sheet = document.createElement("canvas");
+      sheet.width = W; sheet.height = H;
+      const sx = sheet.getContext("2d");
+
+      const bg = sx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#0b0f17"); bg.addColorStop(1, "#1e293b");
+      sx.fillStyle = bg; sx.fillRect(0, 0, W, H);
+
+      // Header
+      sx.fillStyle = "#f8fafc"; sx.font = "bold 46px Tahoma, Arial, sans-serif"; sx.textAlign = "center";
+      sx.fillText(name, W / 2, 74);
+      sx.fillStyle = "#38bdf8"; sx.font = "bold 22px Tahoma, Arial, sans-serif";
+      sx.fillText(tag, W / 2, 114);
+
+      const angles = ["front", "side", "back", "top"];
+      const positions = [
+        { x: 50, y: 155 }, { x: 620, y: 155 },
+        { x: 50, y: 725 }, { x: 620, y: 725 }
+      ];
+
+      for (let i = 0; i < 4; i++) {
+        const ang = angles[i];
+        const pos = positions[i];
+        const cardSize = 530;
+        sx.save();
+        roundRect(sx, pos.x, pos.y, cardSize, cardSize, 22);
+        sx.clip();
+        if (state.angleImages[ang]) {
+          await new Promise(res => {
+            const im = new Image();
+            im.onload = () => { sx.drawImage(im, pos.x, pos.y, cardSize, cardSize); res(); };
+            im.onerror = () => { sx.drawImage(getOfflineAngleCanvas(ang, cardSize), pos.x, pos.y); res(); };
+            im.src = state.angleImages[ang];
+          });
+        } else {
+          sx.drawImage(getOfflineAngleCanvas(ang, cardSize), pos.x, pos.y);
+        }
+        sx.restore();
+        sx.strokeStyle = "rgba(56, 189, 248, 0.55)"; sx.lineWidth = 3;
+        roundRect(sx, pos.x, pos.y, cardSize, cardSize, 22); sx.stroke();
+        // Label pill
+        sx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        roundRect(sx, pos.x + 18, pos.y + 18, 220, 38, 19); sx.fill();
+        sx.fillStyle = "#e0f2fe"; sx.font = "bold 18px Tahoma, Arial, sans-serif"; sx.textAlign = "center";
+        sx.fillText(getAngleLabel(ang), pos.x + 128, pos.y + 44);
+      }
+
+      // Footer specs bar
+      sx.fillStyle = "#94a3b8"; sx.font = "bold 20px Tahoma, Arial, sans-serif"; sx.textAlign = "center";
+      sx.fillText("Innovation Runner • 4-Angle Industrial Design Lookbook", W / 2, H - 36);
+
+      const a = document.createElement("a");
+      a.download = "innovation-4-angle-catalog.png";
+      a.href = sheet.toDataURL("image/png");
+      a.click();
+      showToast(tr.catalogSavedToast);
+    }
+
+    function renderWorkbench() {
+      const svg = document.getElementById("workbenchSVG");
+      svg.innerHTML = buildProductSVG(true).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+      document.getElementById("finishRow").innerHTML = FINISHES.map(f => `<button type="button" class="tb-btn ${state.finish === f.id ? "active" : ""}" onclick="state.finish='${f.id}';renderWorkbench();">${lbl(f)}</button>`).join("");
+      document.getElementById("partChips").innerHTML = state.placedParts.map(p => `<button type="button" class="part-chip-btn ${state.selectedUid === p.uid ? "selected" : ""}" onclick="state.selectedUid=${p.uid};renderWorkbench();"><span>${p.icon}</span><span>${lbl(p)}</span></button>`).join("");
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const tr = t();
+      const box = document.getElementById("partInspector");
+      const sel = state.placedParts.find(p => p.uid === state.selectedUid);
+      if (!sel) { box.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:0.84rem;font-weight:700;">${tr.inspEmpty}</div>`; return; }
+      box.innerHTML = `
+        <div class="insp-row"><span class="insp-lbl">${tr.color}</span><div class="swatch-row">${HW_COLORS.map(c => `<button type="button" class="c-swatch ${sel.color === c.hex ? "active" : ""}" style="background:${c.hex};" title="${lbl(c)}" onclick="setPartColor('${c.hex}')"></button>`).join("")}</div></div>
+        <div class="insp-row"><span class="insp-lbl">${tr.size}</span><div class="slider-wrap"><input type="range" min="0.45" max="1.8" step="0.05" value="${sel.scale.toFixed(2)}" oninput="setPartScale(this.value)" /><span class="slider-val" id="pScaleVal">${sel.scale.toFixed(2)}x</span></div></div>
+        <div class="insp-row"><span class="insp-lbl">${tr.rotate}</span><div class="slider-wrap"><input type="range" min="-180" max="180" step="1" value="${sel.rot}" oninput="setPartRot(this.value)" /><span class="slider-val" id="pRotVal">${sel.rot}°</span></div></div>
+        <div class="action-btns"><button type="button" class="tb-btn" onclick="movePartLayer(1)">${tr.fwd}</button><button type="button" class="tb-btn" onclick="movePartLayer(-1)">${tr.bwd}</button></div>`;
+    }
+
+    function setPartColor(c) { const p = state.placedParts.find(x => x.uid === state.selectedUid); if (p) { p.color = c; renderWorkbench(); } }
+    function setPartScale(v) { const p = state.placedParts.find(x => x.uid === state.selectedUid); if (p) { p.scale = Number(v); document.getElementById("pScaleVal").textContent = `${p.scale.toFixed(2)}x`; const g = document.querySelector(`.wb-part[data-uid="${p.uid}"]`); if (g) g.setAttribute("transform", `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.rot}) scale(${p.scale.toFixed(2)})`); } }
+    function setPartRot(v) { const p = state.placedParts.find(x => x.uid === state.selectedUid); if (p) { p.rot = Number(v); document.getElementById("pRotVal").textContent = `${p.rot}°`; const g = document.querySelector(`.wb-part[data-uid="${p.uid}"]`); if (g) g.setAttribute("transform", `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.rot}) scale(${p.scale.toFixed(2)})`); } }
+    function movePartLayer(dir) {
+      const idx = state.placedParts.findIndex(x => x.uid === state.selectedUid);
+      const target = idx + dir;
+      if (idx < 0 || target < 0 || target >= state.placedParts.length) return;
+      const [item] = state.placedParts.splice(idx, 1);
+      state.placedParts.splice(target, 0, item);
+      renderWorkbench();
+    }
+
+    (function setupBenchDrag() {
+      const svg = document.getElementById("workbenchSVG");
+      let dragging = false, ox = 0, oy = 0;
+      const toSVG = (cx, cy) => { const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy; const ctm = svg.getScreenCTM(); return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 200, y: 200 }; };
+      svg.addEventListener("pointerdown", e => {
+        const g = e.target.closest(".wb-part");
+        if (!g) { state.selectedUid = null; renderWorkbench(); return; }
+        e.preventDefault();
+        state.selectedUid = Number(g.dataset.uid);
+        const p = state.placedParts.find(x => x.uid === state.selectedUid);
+        const pos = toSVG(e.clientX, e.clientY);
+        ox = p.x - pos.x; oy = p.y - pos.y; dragging = true; svg.setPointerCapture(e.pointerId); renderWorkbench();
+      });
+      svg.addEventListener("pointermove", e => {
+        if (!dragging || !state.selectedUid) return;
+        e.preventDefault();
+        const p = state.placedParts.find(x => x.uid === state.selectedUid);
+        const pos = toSVG(e.clientX, e.clientY);
+        p.x = Math.max(40, Math.min(360, pos.x + ox)); p.y = Math.max(40, Math.min(360, pos.y + oy));
+        const g = svg.querySelector(`.wb-part[data-uid="${p.uid}"]`);
+        if (g) g.setAttribute("transform", `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.rot}) scale(${p.scale.toFixed(2)})`);
+      });
+      const stop = e => { dragging = false; try { svg.releasePointerCapture(e.pointerId); } catch (_) {} };
+      svg.addEventListener("pointerup", stop); svg.addEventListener("pointercancel", stop);
+    })();
+
+    function syncBoxMeta() {
+      document.getElementById("boxNameInput").value = document.getElementById("prodNameInput").value;
+      document.getElementById("boxTagInput").value = document.getElementById("taglineInput").value;
+    }
+
+    // ====== 8. Stage 3: 3D Retail Box Studio ======
+    function setBoxView(v) {
+      state.boxView = v;
+      document.getElementById("box3d").classList.toggle("view-side", v === "side");
+      document.getElementById("viewFrontBtn").classList.toggle("active", v === "front");
+      document.getElementById("viewSideBtn").classList.toggle("active", v === "side");
+    }
+
+    function updatePackaging() {
+      const tr = t();
+      const theme = BOX_THEMES.find(x => x.id === state.themeId) || BOX_THEMES[2];
+      const name = document.getElementById("boxNameInput").value.trim() || autoProjectName();
+      const tag = document.getElementById("boxTagInput").value.trim() || autoTagline();
+      const creator = document.getElementById("creatorInput").value.trim() || tr.defaultCreator;
+
+      document.getElementById("themesGrid").innerHTML = BOX_THEMES.map(th => `<button type="button" class="preset-btn ${state.themeId === th.id ? "active" : ""}" onclick="state.themeId='${th.id}';updatePackaging();"><span class="preset-dot" style="background:${th.bg};"></span><span>${lbl(th)}</span></button>`).join("");
+      document.getElementById("windowsGrid").innerHTML = WIN_STYLES.map(w => `<button type="button" class="chip-btn ${state.winStyle === w.id ? "active" : ""}" onclick="state.winStyle='${w.id}';updatePackaging();">${lbl(w)}</button>`).join("");
+      document.getElementById("badgesGrid").innerHTML = BADGES.map(b => `<button type="button" class="chip-btn ${state.badges.includes(b.id) ? "active" : ""}" onclick="toggleBadge('${b.id}')">${lbl(b)}</button>`).join("");
+
+      const front = document.getElementById("boxFront");
+      front.style.background = theme.bg; front.style.color = theme.text; front.style.borderColor = theme.accent;
+      document.getElementById("boxSide").style.background = theme.side; document.getElementById("boxSide").style.color = theme.text;
+      document.getElementById("boxTop").style.background = theme.side;
+      document.getElementById("boxName").textContent = name; document.getElementById("boxSideName").textContent = name;
+      document.getElementById("boxDesc").textContent = tag; document.getElementById("boxCreator").textContent = `${tr.creatorPrefix} ${creator}`;
+
+      const qr = [1,1,1,0,1, 1,0,1,1,0, 1,1,0,1,1, 0,1,1,0,1, 1,0,1,1,1];
+      document.getElementById("sideQrGrid").innerHTML = qr.map(on => `<span class="qr-cell ${on ? "on" : ""}"></span>`).join("");
+
+      const win = document.getElementById("boxWindow");
+      win.className = `box-window win-${state.winStyle}`;
+      const heroImg = state.angleImages[state.currentAngle] || state.angleImages.front;
+      if (state.useHeroRender && heroImg) win.innerHTML = `<img src="${heroImg}" alt="Product" />`;
+      else win.innerHTML = state.useHeroRender ? buildHeroRenderSVG() : buildProductSVG(false);
+
+      document.getElementById("boxStickers").innerHTML = state.badges.map(id => {
+        const b = BADGES.find(x => x.id === id);
+        return b ? `<span class="box-sticker-pill" style="background:${b.bg};">${lbl(b)}</span>` : "";
+      }).join("");
+    }
+
+    function toggleBadge(id) {
+      const i = state.badges.indexOf(id);
+      if (i > -1) state.badges.splice(i, 1); else state.badges.push(id);
+      updatePackaging();
+    }
+
+    function exportBoxPNG() {
+      const tr = t();
+      const theme = BOX_THEMES.find(x => x.id === state.themeId) || BOX_THEMES[2];
+      const name = document.getElementById("boxNameInput").value.trim() || autoProjectName();
+      const tag = document.getElementById("boxTagInput").value.trim() || autoTagline();
+      const creator = document.getElementById("creatorInput").value.trim() || tr.defaultCreator;
+      const W = 1200, H = 800, c = document.createElement("canvas"); c.width = W; c.height = H;
+      const cx = c.getContext("2d");
+
+      const bg = cx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#0b0f17"); bg.addColorStop(1, "#1e293b");
+      cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
+      cx.strokeStyle = theme.accent; cx.lineWidth = 4; roundRect(cx, 28, 28, W - 56, H - 56, 28); cx.stroke();
+
+      const bx = 90, by = 80, bw = 420, bh = 640;
+      const bGrad = cx.createLinearGradient(bx, by, bx + bw, by + bh);
+      bGrad.addColorStop(0, theme.c1); bGrad.addColorStop(1, theme.c2);
+      cx.fillStyle = bGrad; roundRect(cx, bx, by, bw, bh, 22); cx.fill();
+      cx.strokeStyle = theme.accent; cx.lineWidth = 4; cx.stroke();
+
+      cx.fillStyle = theme.text; cx.textAlign = "center";
+      cx.font = "bold 30px Tahoma, Arial, sans-serif"; cx.fillText(name, bx + bw / 2, by + 98);
+      cx.font = "bold 16px Tahoma, Arial, sans-serif"; cx.fillText(tag, bx + bw / 2, by + 130);
+
+      const activeB = state.badges.map(id => BADGES.find(b => b.id === id)).filter(Boolean);
+      activeB.slice(0, 4).forEach((b, i) => {
+        const px = bx + 44 + i * 86;
+        cx.fillStyle = b.bg; roundRect(cx, px, by + 492, 78, 26, 13); cx.fill();
+        cx.fillStyle = "#fff"; cx.font = "bold 11px Tahoma, Arial, sans-serif"; cx.fillText(lbl(b), px + 39, by + 509);
+      });
+
+      cx.fillStyle = theme.text; cx.textAlign = "left"; cx.font = "bold 16px Tahoma, Arial, sans-serif";
+      cx.fillText(`${tr.creatorPrefix} ${creator}`, bx + 28, by + bh - 34);
+
+      cx.fillStyle = "#fff"; cx.font = "bold 46px Tahoma, Arial, sans-serif"; cx.fillText(name, 580, 190);
+      cx.fillStyle = "#38bdf8"; cx.font = "bold 24px Tahoma, Arial, sans-serif"; cx.fillText(`${tr.creatorPrefix} ${creator}`, 580, 240);
+      cx.fillStyle = "#cbd5e1"; cx.font = "22px Tahoma, Arial, sans-serif"; cx.fillText(tag, 580, 290);
+
+      state.placedParts.slice(0, 6).forEach((p, i) => {
+        cx.fillStyle = "rgba(255,255,255,0.08)"; roundRect(cx, 580, 355 + i * 52, 520, 40, 12); cx.fill();
+        cx.fillStyle = "#f8fafc"; cx.font = "bold 20px Tahoma, Arial, sans-serif"; cx.fillText(`${p.icon}  ${lbl(p)}`, 602, 382 + i * 52);
+      });
+
+      const img = new Image();
+      const finishDraw = () => {
+        const a = document.createElement("a"); a.download = "innovation-runner-box.png"; a.href = c.toDataURL("image/png"); a.click();
+        showToast(tr.savedToast);
+      };
+      const heroImg = state.angleImages[state.currentAngle] || state.angleImages.front;
+      if (state.useHeroRender && heroImg) {
+        img.onload = () => { cx.drawImage(img, bx + 55, by + 165, bw - 110, 300); finishDraw(); };
+        img.src = heroImg;
+      } else {
+        const url = URL.createObjectURL(new Blob([state.useHeroRender ? buildHeroRenderSVG() : buildProductSVG(false)], { type: "image/svg+xml;charset=utf-8" }));
+        img.onload = () => { cx.drawImage(img, bx + 55, by + 160, bw - 110, 300); URL.revokeObjectURL(url); finishDraw(); };
+        img.src = url;
+      }
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    window.addEventListener("resize", resizeRunner);
+    resizeRunner();
+    applyLanguage();
+    runnerLoop();
+  </script>
+</body>
+</html>
